@@ -7,37 +7,37 @@ namespace SmartPackager.Collections.Generic
     using SmartPackager;
     using SmartPackager.ByteStack;
 
-    public class PackList<T> : IPackagerMethod<List<T>>
+    public class PackList<Value> : IPackagerMethod<List<Value>>
     {
-        private static readonly IPackagerMethod<T[]> PackBase = Packager.GetMethod<T[]>();
+        private static readonly IPackagerMethod<Value[]> PackBase = Packager.GetMethod<Value[]>();
 
-        public Type TargetType => typeof(List<T>);
+        public Type TargetType => typeof(List<Value>);
 
         public bool IsFixedSize => false;
 
-        public void GetSize(ref StackMeter meter, List<T> source)
+        public void GetSize(ref StackMeter meter, List<Value> source)
         {
-            T[] data = null;
+            Value[] data = null;
             if (source != null)
                 data = source.ToArray();
             PackBase.GetSize(ref meter, data);
         }
 
-        public void PackUP(ref StackWriter writer, List<T> source)
+        public void PackUP(ref StackWriter writer, List<Value> source)
         {
-            T[] data = null;
+            Value[] data = null;
             if (source != null)
                 data = source.ToArray();
             PackBase.PackUP(ref writer, data);
 
         }
 
-        public void UnPack(ref StackReader reader, out List<T> destination)
+        public void UnPack(ref StackReader reader, out List<Value> destination)
         {
             PackBase.UnPack(ref reader, out var data);
             if (data != null)
             {
-                destination = new List<T>(data);
+                destination = data.ToList();
             }
             else
             {
