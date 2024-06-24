@@ -13,6 +13,19 @@ namespace SmartPackager.Automatic
 
         public static Getter<TContainer, TField> BuildUntypedGetter<TContainer, TField>(MemberInfo memberInfo)
         {
+#if UNITY
+            switch (memberInfo.MemberType)
+            {
+                case MemberTypes.Field:
+                    var fieldInfo = (FieldInfo)memberInfo;
+                    return (container) => (TField)fieldInfo.GetValue(container);
+                case MemberTypes.Property:
+                    var propertyInfo = (PropertyInfo)memberInfo;
+                    return (container) => (TField)propertyInfo.GetValue(container);
+                default:
+                    throw new NotSupportedException();
+            }
+#else
             var targetType = memberInfo.DeclaringType;
             var exInstance = Expression.Parameter(targetType, "t");
 
@@ -22,6 +35,7 @@ namespace SmartPackager.Automatic
 
             var action = lambda.Compile();
             return action;
+#endif
         }
 
         //можно ускорить с помошью   (хз почему но работать стало медленнее в 10 раз)
@@ -30,6 +44,29 @@ namespace SmartPackager.Automatic
 
         public static Setter<TContainer, TField> BuildUntypedSetter<TContainer, TField>(MemberInfo memberInfo)
         {
+#if UNITY
+            switch (memberInfo.MemberType)
+            {
+                case MemberTypes.Field:
+                    var fieldInfo = (FieldInfo)memberInfo;
+                    return (ref TContainer container, TField value) =>
+                    {
+                        object obj = container;
+                        fieldInfo.SetValue(obj, value);
+                        container = (TContainer)obj;
+                    };
+                case MemberTypes.Property:
+                    var propertyInfo = (PropertyInfo)memberInfo;
+                    return (ref TContainer container, TField value) =>
+                    {
+                        object obj = container;
+                        propertyInfo.SetValue(obj, value);
+                        container = (TContainer)obj;
+                    };
+                default:
+                    throw new NotSupportedException();
+            }
+#else
             var targetType = memberInfo.DeclaringType;
             var exInstance = Expression.Parameter(targetType.MakeByRefType(), "t");
 
@@ -43,6 +80,7 @@ namespace SmartPackager.Automatic
             var lambda = Expression.Lambda<Setter<TContainer, TField>>(exBody, exInstance, exValue);
             var action = lambda.Compile();
             return action;
+#endif
         }
 
         public static Type GetUnderlyingType(this MemberInfo member)
