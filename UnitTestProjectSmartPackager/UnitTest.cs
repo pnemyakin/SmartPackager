@@ -426,4 +426,4 @@ namespace UTestSmartPackager
             CollectionAssert.AreEqual(TestPackager(c), c);
         }
     }
-}      
+}

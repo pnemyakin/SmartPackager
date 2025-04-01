@@ -34,10 +34,12 @@ namespace SmartPackager.Automatic
             }
             else
             {
-                throw new NotImplementedException();
+                //PackArrayRankMulty(pma, pack);
+                throw new NotSupportedException();
             }
 
         }
+
         private static void PackArrayRankOne<TElement>(PackManagedAutomatic<TElement[]> pma, IPackagerMethod<TElement> pack)
         {
             void MainPackUp(ref StackWriter writer, TElement[] source, GenericPackUP<TElement[]> packUP)
