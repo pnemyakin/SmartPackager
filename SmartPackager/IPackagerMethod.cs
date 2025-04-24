@@ -1,31 +1,29 @@
-﻿using System;
-
-namespace SmartPackager
+﻿namespace SmartPackager
 {
+    using ByteStack;
     /// <summary>
-    /// Defines the unpacking and packing methods for the selected type
+    /// Определяет методы распаковки и упаковки для выбранного типа
     /// </summary>
     /// <typeparam name="T">target type</typeparam>
-    public unsafe interface IPackagerMethod<T> : IPackagerMethodGeneric
+    public interface IPackagerMethod<T> : IPackagerMethodGeneric
     {
         /// <summary>
-        /// Packs an object into an array of bytes
+        /// Упаковывает данные в буфер
         /// </summary>
-        /// <param name="destination">pointer to the beginning of the recording</param>
-        /// <param name="source">object to record</param>
-        /// <returns>how many bytes were written</returns>
-        int PackUP(byte* destination, T source);
+        /// <param name="writer">packaging interface</param>
+        /// <param name="source">packing data</param>
+        void PackUP(ref StackWriter writer, T source);
         /// <summary>
-        /// Unpacks an object from an array of bytes
+        /// Распаковка данных из буфера
         /// </summary>
-        /// <param name="source">pointer to the beginning of reading</param>
-        /// <param name="destination">finished object</param>
-        /// <returns>how many bytes were read</returns>
-        int UnPack(byte* source, out T destination);
+        /// <param name="reader">unpacking interface</param>
+        /// <param name="destination">data to be unpacked</param>
+        void UnPack(ref StackReader reader, out T destination);
         /// <summary>
+        /// Рассчитайте необходимый размер при упаковке
         /// </summary>
-        /// <param name="source">target</param>
-        /// <returns>Object size in bytes</returns>
-        int GetSize(T source);
+        /// <param name="meter">buffer length measurement interface</param>
+        /// <param name="source">the object for which you need to calculate the size size</param>
+        void GetSize(ref StackMeter meter, T source);
     }
 }

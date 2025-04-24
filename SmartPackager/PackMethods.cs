@@ -1,15 +1,22 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 
 namespace SmartPackager
 {
     /// <summary>
-    /// Searches for and initializes packaging methods
+    /// Выполняет поиск и инициализацию методов упаковки
     /// </summary>
     public static class PackMethods
     {
+        /// <summary>
+        /// Реализованные в ручную упаковщики типов (заполняется поиском через рефлексию)
+        /// </summary>
         internal static Dictionary<Type, IPackagerMethodGeneric> PackMethodsDictionary = new Dictionary<Type, IPackagerMethodGeneric>();
+        /// <summary>
+        /// Реализованные в ручную универсальные типы, их необходимо инициализировать под определённый тип (заполняется поиском через рефлексию)
+        /// </summary>
         internal static Dictionary<string, Type> PackGenericNoCreatedMethodsDictionary = new Dictionary<string, Type>();
 
         internal static string GetFullName(this Type type)
@@ -18,9 +25,8 @@ namespace SmartPackager
         }
 
         /// <summary>
-        /// loads data type packaging implementations
+        /// загружает реализации упаковки типов данных
         /// </summary>
-        /// <returns></returns>
         internal static void SetupPackMethods()
         {
             PackMethodsDictionary.Clear();
@@ -29,6 +35,7 @@ namespace SmartPackager
             //find IPackagerMethods
             Type targetFind = typeof(IPackagerMethodGeneric);
             System.Reflection.Assembly[] Assemblies = AppDomain.CurrentDomain.GetAssemblies();
+
             List<Type> IPackagerMethods = new List<Type>(1000);
             for (int i = 0; i < Assemblies.Length; i++)
             {
@@ -46,6 +53,7 @@ namespace SmartPackager
                 catch
                 {
                     Console.WriteLine("SmartPackager -> Fail load Assembly -> " + Assemblies[i].Location);
+                    Debug.WriteLine("SmartPackager -> Fail load Assembly -> " + Assemblies[i].Location);
                 }
 
             }
@@ -64,15 +72,17 @@ namespace SmartPackager
                     {
                         PackMethodsDictionary.Add(ipm.TargetType, ipm);
                     }
-                    catch
+                    catch(Exception internalException)
                     {
-                        throw new Exception($"A packaging implementation for this type already exists!\ninfo\nType: {ipm.TargetType.FullName}\nClass: {ipm.GetType().FullName}");
+                        throw new Exception($"A packaging implementation for this type already exists!\ninfo:\nType: {ipm.TargetType.FullName}\nClass: {ipm.GetType().FullName}", internalException);
                     }
                 }
                 else
+                //если это упаковщик универсального типа
                 {
-
-
+                    //TODO исключить от сюда 
+                    //PackUnmanagedAutomatic
+                    //PackManagedAutomatic
                     var iPackagerMethod = TypeIpm.GetInterface("IPackagerMethod`1");
                     if (iPackagerMethod != null)
                     {
@@ -85,9 +95,9 @@ namespace SmartPackager
                                 PackGenericNoCreatedMethodsDictionary.Add(fullName, TypeIpm);
                             }
                         }
-                        catch
+                        catch(Exception internalException)
                         {
-                            throw new Exception($"A packaging implementation for this type already exists!\ninfo\nType: {TypeIpm.FullName}\nClass: {TypeIpm.FullName}");
+                            throw new Exception($"A packaging implementation for this type already exists!\ninfo:\nType: {TypeIpm.FullName}\nClass: {TypeIpm.FullName}", internalException);
                         }
                     }
                 }
@@ -95,15 +105,19 @@ namespace SmartPackager
         }
 
         /// <summary>
-        /// if any of the packaging classes were skipped you can start the search function again
+        /// если какой-либо из классов упаковки был пропущен, вы можете снова запустить функцию поиска
         /// </summary>
         public static void SetupAgainPackMethods()
         {
-            SetupPackMethods();
+            lock (Packager._lock)//Потокобезопасность - если из разных потоков попытаются сгенерить упаковщик
+            {
+                SetupPackMethods();
+                Packager.SetupDone = true;
+            }
         }
 
         /// <summary>
-        /// returns all packing methods *[unmanaged types generated automatically are not included]
+        /// возвращает все методы упаковки * [неуправляемые типы, созданные автоматически, не включены]
         /// </summary>
         /// <returns>all packing methods</returns>
         public static IPackagerMethodGeneric[] GetPackMethods()
@@ -112,21 +126,21 @@ namespace SmartPackager
         }
 
         /// <summary>
-        /// Unmanaged types generated automatically
+        /// Неуправляемые типы, генерируемые автоматически
         /// </summary>
         /// <returns></returns>
         public static IPackagerMethodGeneric[] GetPackagerMethodsUnmanagedTypes()
         {
-            return Automatic.PackStructUnmanagedAutomaticExtension.Cash.Values.ToArray();
+            return Automatic.PackUnmanagedAutomaticExtension.Cash.Values.ToArray();
         }
 
         /// <summary>
-        /// Managed types generaded automatically
+        /// Управляемые типы генерируются автоматически
         /// </summary>
         /// <returns></returns>
         public static IPackagerMethodGeneric[] GetPackagerMethodsManagedTypes()
         {
-            return Automatic.PackStructManagedAutomaticExtension.Cash.Values.ToArray();
+            return Automatic.PackManagedAutomaticExtension.Cash.Values.ToArray();
         }
     }
 }

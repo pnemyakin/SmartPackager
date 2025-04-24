@@ -5,16 +5,16 @@ using System.Reflection;
 namespace SmartPackager.Automatic
 {
     /// <summary>
-    /// allows you to get a PackStructUnmanaged of the desired type
+    /// позволяет получить управляемую структуру пакета нужного типа
     /// </summary>
-    internal static class PackStructUnmanagedAutomaticExtension
+    internal static class PackUnmanagedAutomaticExtension
     {
-        private static MethodInfo GetPackFromType_MethodInfo => typeof(PackStructUnmanagedAutomaticExtension).GetMethod("GetPackFromType", BindingFlags.NonPublic | BindingFlags.Static);
+        private static MethodInfo GetPackFromType_MethodInfo => typeof(PackUnmanagedAutomaticExtension).GetMethod("GetPackFromType", BindingFlags.NonPublic | BindingFlags.Static);
         internal static Dictionary<Type, IPackagerMethodGeneric> Cash = new Dictionary<Type, IPackagerMethodGeneric>();
-        
+
         /// <summary>
-        /// Allows you to get a PackStructUnmanaged of the desired type 
-        /// *[has caching of generated types]
+        /// Позволяет получить управляемую структуру пакета нужного типа
+        /// [имеет кэширование сгенерированных типов]
         /// </summary>
         /// <returns></returns>
         public static IPackagerMethodGeneric Make<T>()
@@ -40,7 +40,7 @@ namespace SmartPackager.Automatic
         [System.Diagnostics.CodeAnalysis.SuppressMessage("CodeQuality", "IDE0051:Удалите неиспользуемые закрытые члены", Justification = "Reflection.Invoke")]
         private static IPackagerMethodGeneric GetPackFromType<T>() where T : unmanaged
         {
-            return new PackStructUnmanagedAutomatic<T>();
+            return new PackUnmanagedAutomatic<T>();
         }
     }
 }

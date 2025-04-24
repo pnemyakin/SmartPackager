@@ -9,11 +9,17 @@ namespace SmartPackager.Automatic
     internal static class GenericFactoryExtension
     {
         /// <summary>
-        /// Creates a variant of the universal type
+        /// Кэш уже инициализированных вариантов универсальных типов типов
+        /// </summary>
+        public static Dictionary<Type, IPackagerMethodGeneric> Cache = new Dictionary<Type, IPackagerMethodGeneric>();
+
+        /// <summary>
+        /// Создает вариант универсального типа
         /// </summary>
         /// <param name="type"></param>
         /// <returns></returns>
         public static IPackagerMethodGeneric Make<T>(Type type) {
+            
             Type GenericType = type.MakeGenericType(typeof(T).GetGenericArguments());
 
             if (!(Activator.CreateInstance(GenericType) is IPackagerMethodGeneric ipm))
@@ -21,7 +27,7 @@ namespace SmartPackager.Automatic
                 throw new Exception("Failed to create " + nameof(T));
             }
 
-            PackMethods.PackMethodsDictionary.Add(GenericType, ipm);
+            Cache.Add(ipm.TargetType, ipm);
             return ipm;
         }
     }

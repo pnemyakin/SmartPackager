@@ -45,6 +45,7 @@
   <ItemGroup>
     <Compile Include="Dll.cs" />
     <Compile Include="PackDictionary.cs" />
+    <Compile Include="PackList.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
