@@ -28,17 +28,17 @@ namespace SmartPackager.ByteStack
             WaitGetObject
         }
 
-        private readonly UnsafeArray UnsafeArray;
+        private readonly IUnsafeIO UnsafeArray;
         private RefArray RefArray;
         /// <summary>
         /// Статус потока (ожидаймая следуйщая инструкция)
         /// </summary>
         public StreamState State { get; private set; }
-        private int Pos;
+        private long Pos;
         private RefPoint Point_;
         private object GetObject_;
 
-        internal StackReader(UnsafeArray unsafeArray):this()
+        internal StackReader(IUnsafeIO unsafeArray) : this()
         {
             UnsafeArray = unsafeArray;
             Pos = 0;
@@ -53,10 +53,24 @@ namespace SmartPackager.ByteStack
         }
 
         /// <summary>
+        /// Считать неуправляймый указатель на массив
+        /// </summary>
+        /// <param name="point"></param>
+        /// <param name="length"></param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public unsafe void Read(IntPtr* point, int length)
+        {
+            CheckState(StreamState.Default);
+            UnsafeArray.ReadUnsafeArray(point, Pos, length);
+            Pos += length;
+        }
+
+        /// <summary>
         /// Считать значение из буфера
         /// </summary>
         /// <typeparam name="T">тип значения</typeparam>
         /// <returns>значение</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public unsafe T Read<T>() where T : unmanaged
         {
             CheckState(StreamState.Default);
@@ -71,6 +85,7 @@ namespace SmartPackager.ByteStack
         /// <typeparam name="T">тип массива</typeparam>
         /// <param name="length">длинна массива</param>
         /// <returns>массив</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public unsafe T[] Read<T>(int length) where T : unmanaged
         {
             CheckState(StreamState.Default);
@@ -83,6 +98,7 @@ namespace SmartPackager.ByteStack
         /// Считать длинну
         /// </summary>
         /// <returns></returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int ReadLength()
         {
             CheckState(StreamState.Default);
@@ -95,11 +111,12 @@ namespace SmartPackager.ByteStack
         /// Считывает ссылку
         /// </summary>
         /// <returns>если true то необходимо получить объект (GetReferenceObject) иначе создать ссылку и объект (AttachReference)</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool ReadReference()
         {
             CheckState(StreamState.Default);
-            int pos = UnsafeArray.Get<int>(Pos);
-            Pos += sizeof(int);
+            long pos = UnsafeArray.Get<long>(Pos);
+            Pos += sizeof(long);
             if (pos == RefPoint.NULL)
             {
                 State = StreamState.WaitGetObject;
@@ -124,6 +141,7 @@ namespace SmartPackager.ByteStack
         /// Указать объект для ссылки
         /// </summary>
         /// <param name="val"></param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void AttachReference(object val)
         {
             CheckState(StreamState.WaitAttach);
@@ -137,6 +155,7 @@ namespace SmartPackager.ByteStack
         /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <returns></returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T GetReferenceObject<T>()
         {
             CheckState(StreamState.WaitGetObject);

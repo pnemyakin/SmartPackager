@@ -1,17 +1,10 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using System;
-using System.Collections.Generic;
+﻿using SPUnitTest.TestDataClasses;
 
-namespace UTestSmartPackager
+namespace SPUnitTest
 {
-    class TestClassData
-    {
-        public int a;
-        public int b;
-    }
 
     [TestClass]
-    public class UnitTest
+    public sealed class Test2019
     {
         readonly Random R = new Random();
 
@@ -146,17 +139,17 @@ namespace UTestSmartPackager
         {
             {
                 var packager = SmartPackager.Packager.Create<int[]>();
-                Assert.AreEqual(packager.CalcNeedSize(null), 4);
+                Assert.AreEqual(packager.CalcNeedSize(null), 8);
             }
 
             {
                 var packager = SmartPackager.Packager.Create<int[]>();
-                Assert.AreEqual(packager.CalcNeedSize(new int[0]), 8);
+                Assert.AreEqual(packager.CalcNeedSize(new int[0]), 12);
             }
 
             {
                 var packager = SmartPackager.Packager.Create<int[]>();
-                Assert.AreEqual(packager.CalcNeedSize(new int[1]), 12);
+                Assert.AreEqual(packager.CalcNeedSize(new int[1]), 16);
             }
         }
 
@@ -169,34 +162,34 @@ namespace UTestSmartPackager
             //4 ref   class
             //8 data  class
             {
-                var packager = SmartPackager.Packager.Create<TestClassData[]>();
-                Assert.AreEqual(packager.CalcNeedSize(null), 4);
+                var packager = SmartPackager.Packager.Create<ClassData[]>();
+                Assert.AreEqual(packager.CalcNeedSize(null), 8);
             }
 
             {
-                var packager = SmartPackager.Packager.Create<TestClassData[]>();
-                Assert.AreEqual(packager.CalcNeedSize(new TestClassData[0]), 8);
+                var packager = SmartPackager.Packager.Create<ClassData[]>();
+                Assert.AreEqual(packager.CalcNeedSize(new ClassData[0]), 12);
             }
 
             {
-                var packager = SmartPackager.Packager.Create<TestClassData[]>();
-                Assert.AreEqual(packager.CalcNeedSize(new TestClassData[1]), 12);
+                var packager = SmartPackager.Packager.Create<ClassData[]>();
+                Assert.AreEqual(packager.CalcNeedSize(new ClassData[1]), 20);
             }
 
             {
-                var packager = SmartPackager.Packager.Create<TestClassData[]>();
-                Assert.AreEqual(packager.CalcNeedSize(new TestClassData[1] { new TestClassData() }), 20);
+                var packager = SmartPackager.Packager.Create<ClassData[]>();
+                Assert.AreEqual(packager.CalcNeedSize(new ClassData[1] { new ClassData() }), 28);
             }
 
             {
-                var packager = SmartPackager.Packager.Create<TestClassData[]>();
-                var cl = new TestClassData();
-                Assert.AreEqual(packager.CalcNeedSize(new TestClassData[2] { cl, cl }), 24);
+                var packager = SmartPackager.Packager.Create<ClassData[]>();
+                var cl = new ClassData();
+                Assert.AreEqual(packager.CalcNeedSize(new ClassData[2] { cl, cl }), 36);
             }
 
             {
-                var packager = SmartPackager.Packager.Create<TestClassData[]>();
-                Assert.AreEqual(packager.CalcNeedSize(new TestClassData[2] { new TestClassData(), new TestClassData() }), 32);
+                var packager = SmartPackager.Packager.Create<ClassData[]>();
+                Assert.AreEqual(packager.CalcNeedSize(new ClassData[2] { new ClassData(), new ClassData() }), 44);
             }
         }
 
@@ -216,7 +209,7 @@ namespace UTestSmartPackager
             {
                 int[] Arr = new int[1];
                 var unArr = TestPackager(Arr);
-                CollectionAssert.AreEqual(Arr,unArr);
+                CollectionAssert.AreEqual(Arr, unArr);
             }
             {
                 byte[] Arr = new byte[ushort.MaxValue];
@@ -263,12 +256,6 @@ namespace UTestSmartPackager
             }
         }
 
-        public class ArrayClassTest
-        {
-            public int a;
-            public ArrayClassTest myRef;
-        }
-
         [TestMethod]
         public void TestPackager_ArrayClass()
         {
@@ -296,17 +283,17 @@ namespace UTestSmartPackager
         public void TestPackager_Class()
         {
             {
-                TestClassData tcd = null;
+                ClassData tcd = null;
                 Assert.IsTrue(TestPackager(tcd) == null);
             }
             {
-                TestClassData tcd = new TestClassData();
+                ClassData tcd = new ClassData();
 
                 Assert.IsTrue(tcd.a == TestPackager(tcd).a);
                 Assert.IsTrue(tcd.b == TestPackager(tcd).b);
             }
             {
-                TestClassData tcd = new TestClassData
+                ClassData tcd = new ClassData
                 {
                     a = R.Next(),
                     b = R.Next()
@@ -322,8 +309,8 @@ namespace UTestSmartPackager
             SmartPackager.Collections.Generic.Dll.Plug(false);
 
             var pack = SmartPackager.Packager.Create<Dictionary<string, int>>();
-            Assert.AreEqual(pack.CalcNeedSize(null), 4);
-            Assert.IsTrue(pack.CalcNeedSize(new Dictionary<string, int>()) > 4);
+            Assert.AreEqual(pack.CalcNeedSize(null), 8);
+            Assert.IsTrue(pack.CalcNeedSize(new Dictionary<string, int>()) > 8);
 
             pack.UnPack(pack.PackUP(null), 0, out var testD0);
             Assert.IsNull(testD0);
@@ -340,12 +327,6 @@ namespace UTestSmartPackager
             Assert.AreEqual(testD["b"], 2);
             Assert.AreEqual(testD["c"], 3);
         }
-
-        class RecursivelyClass
-        {
-            public RecursivelyClass val;
-        }
-
 
         [TestMethod]
         public void TestRecursivelyClass()
@@ -409,8 +390,8 @@ namespace UTestSmartPackager
             var t = TestPackager(classC);
             Assert.AreEqual(t.a, classC.a);
             Assert.AreEqual(t.b, classC.b);
-            Assert.AreEqual(SmartPackager.Packager.Create<ClassC>().CalcNeedSize(null), 4);
-            Assert.AreEqual(SmartPackager.Packager.Create<ClassC>().CalcNeedSize(new ClassC()), sizeof(int) + sizeof(int) + sizeof(int));
+            Assert.AreEqual(SmartPackager.Packager.Create<ClassC>().CalcNeedSize(null), 8);
+            Assert.AreEqual(SmartPackager.Packager.Create<ClassC>().CalcNeedSize(new ClassC()), sizeof(long) + sizeof(int) + sizeof(int));
             Assert.IsFalse(SmartPackager.Packager.IsFixedType<ClassC>());
         }
 

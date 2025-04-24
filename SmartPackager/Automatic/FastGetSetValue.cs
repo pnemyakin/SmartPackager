@@ -1,5 +1,7 @@
 ﻿using System;
+#if !UNITY
 using System.Linq.Expressions;
+#endif
 using System.Reflection;
 
 namespace SmartPackager.Automatic

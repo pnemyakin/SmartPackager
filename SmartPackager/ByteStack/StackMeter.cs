@@ -5,14 +5,27 @@
     /// </summary>
     public struct StackMeter
     {
-        private int Length;
+        private long Length;
         private RefArray RefArray;
 
         /// <summary>
         /// Получить расчитанный размер
         /// </summary>
         /// <returns>размер необходимый для упаковки данных</returns>
-        public int GetCalcLength() => Length;
+        public long GetCalcLength() => Length;
+
+        /// <summary>
+        /// Получить расчитанный размер
+        /// </summary>
+        /// <returns></returns>
+        /// <exception cref="System.OutOfMemoryException">Невозможно упаковать/распаковать данные в массив, используйте Stream для упаковки!</exception>
+        public int GetCalcLengthInt()
+        {
+            if(Length > 2147483591)
+                throw new System.OutOfMemoryException();
+
+            return (int)Length;
+        }
 
         /// <summary>
         /// Добавить в расчёт указанный неуправляймый тип
@@ -27,10 +40,10 @@
         /// Добавить в расчёт указанный массив неуправляймого типа
         /// </summary>
         /// <typeparam name="T">тип для которого будет расчитан размер</typeparam>
-        /// <param name="size">размер массива (кол-во элементов)</param>
-        public unsafe void Add<T>(int size) where T : unmanaged
+        /// <param name="count">размер массива (кол-во элементов)</param>
+        public unsafe void Add<T>(long count) where T : unmanaged
         {
-            Length += sizeof(T) * size;
+            Length += sizeof(T) * count;
         }
 
         /// <summary>
@@ -55,7 +68,7 @@
         /// <returns>вернёт true если данный объект упаковывается в первые и не null (иначе упаковывать не надо)</returns>
         public bool MakeReference(object val)
         {
-            Length += sizeof(int);
+            Length += sizeof(long);
             if (val == null)
             {
                 return false;

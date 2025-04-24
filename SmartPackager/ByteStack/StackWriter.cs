@@ -1,4 +1,5 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System;
+using System.Runtime.CompilerServices;
 
 #if DEBUG
 [assembly: InternalsVisibleTo("UnitTest")]
@@ -11,15 +12,26 @@ namespace SmartPackager.ByteStack
     /// </summary>
     public struct StackWriter
     {
-        private readonly UnsafeArray UnsafeArray;
+        private readonly IUnsafeIO UnsafeArray;
         private RefArray RefArray;
-        private int Pos;
+        private long Pos;
 
-        internal StackWriter(UnsafeArray unsafeArray)
+        internal StackWriter(IUnsafeIO unsafeArray)
         {
             UnsafeArray = unsafeArray;
             RefArray = new RefArray();
             Pos = 0;
+        }
+
+        /// <summary>
+        /// Записать неуправляймый указатель на массив
+        /// </summary>
+        /// <param name="point"></param>
+        /// <param name="length"></param>
+        public unsafe void Write(IntPtr* point, int length)
+        {
+            UnsafeArray.WriteUnsafeArray(point, Pos, length);
+            Pos += length;
         }
 
         /// <summary>
@@ -63,7 +75,7 @@ namespace SmartPackager.ByteStack
             if (val == null)
             {
                 UnsafeArray.Set(Pos, RefPoint.NULL);
-                Pos += sizeof(int);
+                Pos += sizeof(long);
                 return false;
             }
             else
@@ -71,13 +83,13 @@ namespace SmartPackager.ByteStack
                 if (RefArray.Exists(val, out var point))
                 {
                     UnsafeArray.Set(Pos, point.Point);
-                    Pos += sizeof(int);
+                    Pos += sizeof(long);
                     return false;
                 }
                 else
                 {
                     UnsafeArray.Set(Pos, RefPoint.DATA);
-                    Pos += sizeof(int);
+                    Pos += sizeof(long);
                     RefArray = RefArray.AddRef(RefArray, new RefPoint(Pos, val));
                     return true;
                 }

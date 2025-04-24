@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 
 namespace SmartPackager
@@ -34,6 +35,7 @@ namespace SmartPackager
             //find IPackagerMethods
             Type targetFind = typeof(IPackagerMethodGeneric);
             System.Reflection.Assembly[] Assemblies = AppDomain.CurrentDomain.GetAssemblies();
+
             List<Type> IPackagerMethods = new List<Type>(1000);
             for (int i = 0; i < Assemblies.Length; i++)
             {
@@ -51,6 +53,7 @@ namespace SmartPackager
                 catch
                 {
                     Console.WriteLine("SmartPackager -> Fail load Assembly -> " + Assemblies[i].Location);
+                    Debug.WriteLine("SmartPackager -> Fail load Assembly -> " + Assemblies[i].Location);
                 }
 
             }
@@ -69,9 +72,9 @@ namespace SmartPackager
                     {
                         PackMethodsDictionary.Add(ipm.TargetType, ipm);
                     }
-                    catch
+                    catch(Exception internalException)
                     {
-                        throw new Exception($"A packaging implementation for this type already exists!\ninfo\nType: {ipm.TargetType.FullName}\nClass: {ipm.GetType().FullName}");
+                        throw new Exception($"A packaging implementation for this type already exists!\ninfo:\nType: {ipm.TargetType.FullName}\nClass: {ipm.GetType().FullName}", internalException);
                     }
                 }
                 else
@@ -92,9 +95,9 @@ namespace SmartPackager
                                 PackGenericNoCreatedMethodsDictionary.Add(fullName, TypeIpm);
                             }
                         }
-                        catch
+                        catch(Exception internalException)
                         {
-                            throw new Exception($"A packaging implementation for this type already exists!\ninfo\nType: {TypeIpm.FullName}\nClass: {TypeIpm.FullName}");
+                            throw new Exception($"A packaging implementation for this type already exists!\ninfo:\nType: {TypeIpm.FullName}\nClass: {TypeIpm.FullName}", internalException);
                         }
                     }
                 }
@@ -106,8 +109,11 @@ namespace SmartPackager
         /// </summary>
         public static void SetupAgainPackMethods()
         {
-            SetupPackMethods();
-            Packager.SetupDone = true;
+            lock (Packager._lock)//Потокобезопасность - если из разных потоков попытаются сгенерить упаковщик
+            {
+                SetupPackMethods();
+                Packager.SetupDone = true;
+            }
         }
 
         /// <summary>

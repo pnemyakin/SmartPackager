@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 
 #if DEBUG
 [assembly: InternalsVisibleTo("UnitTest")]
@@ -11,9 +13,9 @@ namespace SmartPackager.ByteStack
     internal delegate void UnsafeArrayAction(ref UnsafeArray array);
 
     /// <summary>
-    /// Позволяет относительно безопасно работать с регмоном памяти (запись чтение неуправляймых типов)
+    /// Позволяет относительно безопасно работать с регмоном памяти (запись / чтение неуправляймых типов)
     /// </summary>
-    internal unsafe struct UnsafeArray
+    internal unsafe struct UnsafeArray : IUnsafeIO
     {
         private byte* Buffer;
         private int Length;
@@ -53,7 +55,7 @@ namespace SmartPackager.ByteStack
         /// <see cref="UseArray(byte[], int, UnsafeArrayAction)"/>
         /// <exception cref="InvalidOperationException">массив может использоваться только в функции делегата</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private void TrowUse()
+        private void ThrowUse()
         {
             if (!CanUse)
                 throw new InvalidOperationException("SmartPackager => an array can only be used in a delegate function!");
@@ -65,56 +67,25 @@ namespace SmartPackager.ByteStack
         /// <param name="maxIndex">максимальный необходимый индекс для записи</param>
         /// <exception cref="ArgumentOutOfRangeException">возникнет если массив выйдет за границы буфера</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private void ThrowLength(int maxIndex)
+        private void ThrowLength(long maxIndex)
         {
             if (maxIndex > Length)
                 throw new ArgumentOutOfRangeException("index");
         }
 
-        /*
-        /// <summary>
-        /// Получает указатель на регион буфера
-        /// </summary>
-        /// <param name="offset">смещение</param>
-        /// <returns>указатель на адресс</returns>
-        /// <exception cref="ArgumentOutOfRangeException">возникнет если массив выйдет за границы буфера</exception>
-        /// <exception cref="InvalidOperationException">функцию можно выполнять только из делегата при создании</exception>
-        public byte* Get(int offset)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public T Get<T>(long offset) where T : unmanaged
         {
-            TrowUse();
-            ThrowLength(offset);
-
-            return Buffer + offset;
-        }
-        */
-
-        /// <summary>
-        /// Извлекает неуправляймый тип из буфера
-        /// </summary>
-        /// <typeparam name="T">неуправляймый тип</typeparam>
-        /// <param name="offset">смещение</param>
-        /// <returns>значение</returns>
-        /// <exception cref="ArgumentOutOfRangeException">возникнет если массив выйдет за границы буфера</exception>
-        /// <exception cref="InvalidOperationException">функцию можно выполнять только из делегата при создании</exception>
-        public T Get<T>(int offset) where T : unmanaged
-        {
-            TrowUse();
+            ThrowUse();
             ThrowLength(offset + sizeof(T));
 
             return *((T*)(Buffer + offset));
         }
 
-        /// <summary>
-        /// Записывает неуправляймый тип в буфер
-        /// </summary>
-        /// <typeparam name="T">неуправляймый тип</typeparam>
-        /// <param name="offset">смещение</param>
-        /// <param name="val">значение для записи</param>
-        /// <exception cref="ArgumentOutOfRangeException">возникнет если массив выйдет за границы буфера</exception>
-        /// <exception cref="InvalidOperationException">функцию можно выполнять только из делегата при создании</exception>
-        public void Set<T>(int offset, T val) where T : unmanaged
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void Set<T>(long offset, T val) where T : unmanaged
         {
-            TrowUse();
+            ThrowUse();
             ThrowLength(offset + sizeof(T));
 
             var ptr = Buffer + offset;
@@ -122,17 +93,10 @@ namespace SmartPackager.ByteStack
             *((T*)(Buffer + offset)) = val;
         }
 
-        /// <summary>
-        /// Записывает неуправляймый массив в буфер
-        /// </summary>
-        /// <typeparam name="T">тип массива </typeparam>
-        /// <param name="offset">смещение</param>
-        /// <param name="array">массив</param>
-        /// <exception cref="ArgumentOutOfRangeException">возникнет если массив выйдет за границы буфера</exception>
-        /// <exception cref="InvalidOperationException">функцию можно выполнять только из делегата при создании</exception>
-        public void Set<T>(int offset, T[] array) where T : unmanaged
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void Set<T>(long offset, T[] array) where T : unmanaged
         {
-            TrowUse();
+            ThrowUse();
             int len = sizeof(T) * array.Length;
             ThrowLength(offset + len);
 
@@ -145,18 +109,10 @@ namespace SmartPackager.ByteStack
             }
         }
 
-        /// <summary>
-        /// Извлекает неуправляймый массив из буфера
-        /// </summary>
-        /// <typeparam name="T">тип массива</typeparam>
-        /// <param name="offset">смещение</param>
-        /// <param name="size">размер массива</param>
-        /// <returns>массив</returns>
-        /// <exception cref="ArgumentOutOfRangeException">возникнет если массив выйдет за границы буфера</exception>
-        /// <exception cref="InvalidOperationException">функцию можно выполнять только из делегата при создании</exception>
-        public T[] Get<T>(int offset, int size) where T : unmanaged
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public T[] Get<T>(long offset, int size) where T : unmanaged
         {
-            TrowUse();
+            ThrowUse();
             int len = sizeof(T) * size;
             ThrowLength(offset + len);
 
@@ -166,6 +122,22 @@ namespace SmartPackager.ByteStack
                 System.Buffer.MemoryCopy(Buffer + offset, arr_ptr, len, len);
             }
             return array;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void WriteUnsafeArray(IntPtr* ptr, long offset, int length)
+        {
+            ThrowUse();
+            ThrowLength(offset + length);
+            System.Buffer.MemoryCopy(ptr, Buffer + offset, length, length);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void ReadUnsafeArray(IntPtr* ptr, long offset, int length)
+        {
+            ThrowUse();
+            ThrowLength(offset + length);
+            System.Buffer.MemoryCopy(Buffer + offset, ptr, length, length);
         }
     }
 }

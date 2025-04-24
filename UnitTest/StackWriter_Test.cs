@@ -1,4 +1,5 @@
 ﻿using SmartPackager.ByteStack;
+using System.Diagnostics;
 
 namespace UnitTest
 {
@@ -54,21 +55,21 @@ namespace UnitTest
                 StackWriter writer = new(array);
                 object obA = new();
                 object obB = new();
-                writer.MakeReference(obA); //0  - ref data      size 4 type int
-                writer.Write(99);          //4  - int 99        size 4 type int
-                writer.MakeReference(obA); //8 - ref to 4       size 4 type int
-                writer.MakeReference(null);//12 - ref null      size 4 type int
-                writer.MakeReference(obB); //16 - ref data      size 4 type int
-                writer.Write(15);          //20 - int 15        size 4 type int
+                writer.MakeReference(obA); //0  - ref data      size 8 type long
+                writer.Write(99);          //8  - int 99        size 4 type int
+                writer.MakeReference(obA); //12 - ref to 8      size 8 type long
+                writer.MakeReference(null);//20 - ref null      size 8 type long
+                writer.MakeReference(obB); //28 - ref data      size 8 type long
+                writer.Write(15);          //36 - int 15        size 4 type int
 
 
 
-                Assert.AreEqual(array.Get<int>(0), RefPoint.DATA);
-                Assert.AreEqual(array.Get<int>(4), 99);
-                Assert.AreEqual(array.Get<int>(8), 4);
-                Assert.AreEqual(array.Get<int>(12), RefPoint.NULL);
-                Assert.AreEqual(array.Get<int>(16), RefPoint.DATA);
-                Assert.AreEqual(array.Get<int>(20), 15);
+                Assert.AreEqual(array.Get<long>(0), RefPoint.DATA);
+                Assert.AreEqual(array.Get<int>(8), 99);
+                Assert.AreEqual(array.Get<long>(12), 8);
+                Assert.AreEqual(array.Get<long>(20), RefPoint.NULL);
+                Assert.AreEqual(array.Get<long>(28), RefPoint.DATA);
+                Assert.AreEqual(array.Get<int>(36), 15);
             });
         }
     }

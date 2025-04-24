@@ -119,7 +119,7 @@ namespace SmartPackager.Automatic
                     {
                         var meterLocal = new StackMeter();
                         pma.MembersGetSize(ref meterLocal, default);
-                        int len = meterLocal.GetCalcLength();
+                        int len = meterLocal.GetCalcLengthInt();
 
                         void GetSize(ref StackMeter meter, TContainer source, GenericGetSize<TContainer> getSize)
                         {
@@ -170,7 +170,7 @@ namespace SmartPackager.Automatic
                     {
                         var meterLocal = new StackMeter();
                         pma.MembersGetSize(ref meterLocal, createClass());
-                        int len = meterLocal.GetCalcLength();
+                        int len = meterLocal.GetCalcLengthInt();
 
                         void GetSize(ref StackMeter meter, TContainer source, GenericGetSize<TContainer> getSize)
                         {
@@ -252,7 +252,7 @@ namespace SmartPackager.Automatic
                 {
                     var meterLocal = new StackMeter();
                     method.GetSize(ref meterLocal, default);
-                    int len = meterLocal.GetCalcLength();
+                    int len = meterLocal.GetCalcLengthInt();
                     void GetSize(ref StackMeter meter, TContainer source)
                     {
                         meter.AddFixedSize(len);

@@ -1,0 +1,140 @@
+﻿<#@ template language="C#" #>
+<#@ output extension=".g.cs" #>
+<#@ assembly name="System.Core" #>
+<#@ import namespace="System" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Collections" #>
+<#@ import namespace="System.Collections.Generic" #>
+
+<#
+    const int TCount = 32;
+#>
+
+using System;
+using System.IO;
+
+namespace SmartPackager
+{
+    using ByteStack;
+
+    public static partial class Packager
+    {
+        #region Create
+        <# for(int i=1;i<=TCount;i++){ 
+            var genericParams = string.Join(", ", Enumerable.Range(1, i).Select(n => $"T{n}"));
+            var methodParams = string.Join(", ", Enumerable.Range(1, i).Select(n => $"GetMethod<T{n}>()"));
+            var methodSignature = $"public static M<{genericParams}> Create<{genericParams}>()";
+        #>
+
+        /// <summary>
+        /// Создает упаковщик для выбранного набора типов
+        /// </summary>
+        /// <returns>packer</returns>
+        <#= methodSignature #>
+        {
+            return new M<<#= genericParams #>>(<#= methodParams #>);
+        }
+        <#}#>
+#endregion
+
+        <#
+        for(int i=1;i<=TCount;i++){
+            var genericParams = string.Join(", ", Enumerable.Range(1, i).Select(n => $"T{n}"));
+            var Ipms = string.Join("\n            ", Enumerable.Range(1, i).Select(n => $"private readonly IPackagerMethod<T{n}> Ipm{n};"));
+            var IpmArg = string.Join(",\n                ", Enumerable.Range(1, i).Select(n => $"IPackagerMethod<T{n}> ipm{n}"));
+            var SetImp = string.Join("\n                ", Enumerable.Range(1, i).Select(n => $"Ipm{n} = ipm{n};"));
+            var TArg = string.Join(", ", Enumerable.Range(1, i).Select(n => $"T{n} t{n}"));
+            var TOutArg = string.Join(", ", Enumerable.Range(1, i).Select(n => $"out T{n} t{n}"));
+            var TSetDefault = string.Join("\n                ", Enumerable.Range(1, i).Select(n => $"T{n} t{n}_ = default;"));
+            var TSet = string.Join("\n                ", Enumerable.Range(1, i).Select(n => $"t{n} = t{n}_;"));
+
+            var TList = string.Join(", ", Enumerable.Range(1, i).Select(n => $"t{n}"));
+
+            var GetSize  = string.Join("\n                ", Enumerable.Range(1, i).Select(n => $"Ipm{n}.GetSize(ref meter, t{n});"));
+            var PackUp = string.Join("\n                    ", Enumerable.Range(1, i).Select(n => $"Ipm{n}.PackUP(ref writer, t{n});"));
+            var UnPackUp = string.Join("\n                    ", Enumerable.Range(1, i).Select(n => $"Ipm{n}.UnPack(ref reader, out t{n}_);"));
+        #>
+#region M<#=i#>
+        /// <summary>
+        /// Класс для упаковки / распаковки
+        /// </summary>
+        public class M<<#= genericParams #>>
+        {
+            <#= Ipms #>
+
+            internal M(
+                <#= IpmArg #>)
+            {
+                <#= SetImp #>
+            }
+            /// <summary>
+            /// Вычисляет необходимый размер массива для упаковки
+            /// </summary>
+            /// <returns></returns>
+            public int CalcNeedSize(<#= TArg #>)
+            {
+                StackMeter meter = new StackMeter();
+                <#= GetSize #>
+                return meter.GetCalcLengthInt();
+            }
+            /// <summary>
+            /// Упаковывает данные в массив
+            /// </summary>
+            public void PackUP(byte[] destination, int offset, <#= TArg #>)
+            {
+                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                {
+                    StackWriter writer = new StackWriter(array);
+                    <#= PackUp #>
+                });
+            }
+            /// <summary>
+            /// Упаковывает данные в массив
+            /// </summary>
+            public byte[] PackUP(<#= TArg #>)
+            {
+                byte[] destination = new byte[CalcNeedSize(<#= TList #>)];
+                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                {
+                    StackWriter writer = new StackWriter(array);
+                    <#= PackUp #>
+                });
+                return destination;
+            }
+            /// <summary>
+            /// Распаковывает данные из массива
+            /// </summary>
+            public void UnPack(byte[] source, int offset, <#= TOutArg #>)
+            {
+                <#= TSetDefault #>
+                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                {
+                    StackReader reader = new StackReader(array);
+                    <#= UnPackUp #>
+                });
+                <#= TSet #>
+            }
+            /// <summary>
+            /// Упаковывает данные в поток
+            /// </summary>
+            public void PackUP(Stream destination, long offset, <#= TArg #>)
+            {
+                StackWriter writer = new StackWriter(new UnsafeStream(destination, offset));
+                    <#= PackUp #>
+            }
+            /// <summary>
+            /// Распаковывает данные из потока
+            /// </summary>
+            public void UnPack(Stream source, long offset, <#= TOutArg #>)
+            {
+                <#= TSetDefault #>
+                StackReader reader = new StackReader(new UnsafeStream(source, offset));
+                    <#= UnPackUp #>
+                <#= TSet #>
+            }
+        }
+        #endregion
+        <#}#>
+
+    }
+}

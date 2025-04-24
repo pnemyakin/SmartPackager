@@ -48,14 +48,14 @@ namespace UnitTest
             StackMeter Meter = new();
             object obA = new();
             object obB = new();
-            Meter.MakeReference(obA);//4
-            Meter.AddFixedSize(6);//4+6
-            Meter.MakeReference(obA);//4+6+4
-            Meter.MakeReference(null);//4+6+4+4
-            Meter.MakeReference(obB);//4+6+4+4+4
-            Meter.AddFixedSize(2);//4+6+4+4+4+2
+            Meter.MakeReference(obA);    //8
+            Meter.AddFixedSize(6);      //8+6
+            Meter.MakeReference(obA);   //8+6+8
+            Meter.MakeReference(null);  //8+6+8+8
+            Meter.MakeReference(obB);   //8+6+8+8+8
+            Meter.AddFixedSize(2);      //8+6+8+8+8+2
 
-            Assert.AreEqual(Meter.GetCalcLength(), 4 + 6 + 4 + 4 + 4 + 2);
+            Assert.AreEqual(Meter.GetCalcLength(), 8 + 6 + 8 + 8 + 8 + 2);
         }
     }
 }

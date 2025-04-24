@@ -45,7 +45,7 @@ namespace SmartPackager.ByteStack
             return false;
         }
 
-        public object GetObject(int pos)
+        public object GetObject(long pos)
         {
             if (List == null)
                 return null;

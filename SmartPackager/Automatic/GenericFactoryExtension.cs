@@ -27,7 +27,7 @@ namespace SmartPackager.Automatic
                 throw new Exception("Failed to create " + nameof(T));
             }
 
-            Cache.Add(GenericType, ipm);
+            Cache.Add(ipm.TargetType, ipm);
             return ipm;
         }
     }
