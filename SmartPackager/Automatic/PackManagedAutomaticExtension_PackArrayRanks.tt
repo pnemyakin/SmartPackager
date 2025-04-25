@@ -1,0 +1,194 @@
+﻿<#@ template language="C#" #>
+<#@ output extension=".g.cs" #>
+<#@ assembly name="System.Core" #>
+<#@ import namespace="System" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Collections" #>
+<#@ import namespace="System.Collections.Generic" #>
+
+<#
+    const int Count = 10;
+#>
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Reflection;
+using SmartPackager.ByteStack;
+
+namespace SmartPackager.Automatic
+{
+    using PMAE = PackManagedAutomaticExtension_PackArray;
+
+    internal static partial class PackManagedAutomaticExtension_PackArray
+    {
+        private static List<MethodInfo> PackArrayRanks = 
+        [
+            null,                                                                    //0
+            null,                                                                    //1
+<#
+            for(int i = 1; i < Count; i++)
+            {
+#>
+            typeof(PMAE).GetMethod(nameof(PackArrayRanks<#=i+1#>), MethodUtil.BindingFind), //<#=i+1#>
+<#
+} 
+#>
+        ];
+
+<#
+string dots = "";
+for(int i = 1; i < Count; i++)
+{
+    dots += ",";
+    string TElement = $"TElement[{dots}]";
+#>
+
+        private unsafe static void PackArrayRanks<#=i+1#><TElement>(PackManagedAutomatic<<#=TElement#>> pma, IPackagerMethod<TElement> pack)
+        {
+            void MainPackUp(ref StackWriter writer, <#=TElement#> source, GenericPackUP<<#=TElement#>> packUP)
+            {
+                if (writer.MakeReference(source))
+                {
+<#
+    for(int j = 0; j <= i; j++)
+    {
+#>
+                    writer.WriteLength(source.GetLength(<#=j#>));
+<#
+    }
+#>
+                    packUP(ref writer, source);
+                }
+            }
+
+            pma.MainPackUp = MainPackUp;
+
+            void MainUnPack(ref StackReader reader, out <#=TElement#> destination, GenericUnPack<<#=TElement#>> unPack)
+            {
+                if (reader.ReadReference())
+                {
+                    destination = reader.GetReferenceObject<<#=TElement#>>();
+                }
+                else
+                {
+                    destination = null;
+                    reader.AttachReference(destination);
+                    destination = new TElement[
+<#
+    for(int j = 0; j <= i; j++)
+    {
+#>
+                        reader.ReadLength()<#if(j!=i){#>,<#}#>
+
+<#
+    }
+#>
+					];
+                    unPack(ref reader, ref destination);
+                }
+            }
+
+            pma.MainUnPack = MainUnPack;
+
+            void MainGetSize(ref StackMeter meter, <#=TElement#> source, GenericGetSize<<#=TElement#>> getSize)
+            {
+                if (meter.MakeReference(source))
+                {
+<#
+    for(int j = 0; j <= i; j++)
+    {
+#>
+                    meter.AddLength();
+<#
+    }
+#>
+                    getSize(ref meter, source);
+                }
+            }
+            pma.MainGetSize = MainGetSize;
+
+            if (pack.IsFixedSize)
+            {
+                var meterLocal = new StackMeter();
+                pack.GetSize(ref meterLocal, default);
+                int oneSize = meterLocal.GetCalcLengthInt();
+
+                void GetSize(ref StackMeter meter, <#=TElement#> source)
+                {
+                    meter.AddFixedSize(oneSize * source.Length);
+                }
+
+                pma.MembersGetSize = GetSize;
+            }
+            else
+            {
+                void GetSize(ref StackMeter meter, <#=TElement#> source)
+                {
+                    fixed(TElement* item = source)
+                    {
+                        for (int i = 0; i < source.Length; i++)
+                            pack.GetSize(ref meter, item[i]);
+                    }
+                }
+
+                pma.MembersGetSize = GetSize;
+            }
+
+            if (typeof(TElement).IsUnManaged())
+            {
+                var meterLocal = new StackMeter();
+                pack.GetSize(ref meterLocal, default);
+                int oneSize = meterLocal.GetCalcLengthInt();
+
+                void MemberPackUP(ref StackWriter writer, <#=TElement#> source)
+                {
+                    fixed (TElement* item = source)
+                    {
+                        writer.Write((IntPtr*)item, source.Length * oneSize);
+                    }
+                }
+
+                void MemberUnPack(ref StackReader reader, ref <#=TElement#> destination)
+                {
+                    fixed (TElement* item = destination)
+                    {
+                        reader.Read((IntPtr*)item, destination.Length * oneSize);
+                    }
+                }
+
+                pma.MembersPackUp = MemberPackUP;
+                pma.MembersUnPack = MemberUnPack;
+            }
+            else
+            {
+                
+                void MemberPackUP(ref StackWriter writer, <#=TElement#> source)
+                {
+                    fixed (TElement* item = source)
+                    {
+                        for (int i = 0; i < source.Length; i++)
+                            pack.PackUP(ref writer, item[i]);
+                    }
+                }
+
+                void MemberUnPack(ref StackReader reader, ref <#=TElement#> destination)
+                {
+                    fixed (TElement* item = destination)
+                    {
+                        for (int i = 0; i < destination.Length; i++)
+                            pack.UnPack(ref reader, out item[i]);
+                    }
+                }
+
+                pma.MembersPackUp = MemberPackUP;
+                pma.MembersUnPack = MemberUnPack;
+            }
+        }
+<#
+} 
+#>
+    }
+}

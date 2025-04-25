@@ -9,22 +9,35 @@ namespace SPUnitTest
     [TestClass]
     public sealed class AdditionalTest
     {
+
         [TestMethod]
-        public void TestRegion()
+        public void TestRegionStructBase()
         {
             var pack = Packager.Create<Region>();
             Region region = new Region();
             region.MeshData.Vertices = new Vector3[] { Vector3.zero, Vector3.right, Vector3.one };
+            region.MeshData.UV = new Vector2[] { Vector2.zero, Vector2.right, Vector2.one };
+            region.MeshData.Materials = new ushort[] { 0, 1, 2 };
+            region.MeshData.Triangles = new int[][] { new int[] { 0, 1, 2 } };
+            region.MeshData.Normals = new Vector3[] { Vector3.zero, Vector3.right, Vector3.one };
             region.Chunks = new Chunk[Region.Size, Region.Size, Region.Size];
-            for(int x = 0; x < Region.Size; x++)
+            for (int x = 0; x < Region.Size; x++)
             {
-                for(int y = 0; y < Region.Size; y++)
+                for (int y = 0; y < Region.Size; y++)
                 {
-                    for(int z = 0; z < Region.Size; z++)
+                    for (int z = 0; z < Region.Size; z++)
                     {
                         region.Chunks[x, y, z] = new Chunk()
                         {
-                            Voxels = new Voxel[Chunk.Size, Chunk.Size, Chunk.Size]
+                            Voxels = new Voxel[Chunk.Size, Chunk.Size, Chunk.Size],
+                            MeshData = new MeshData()
+                            {
+                                Vertices = new Vector3[] { Vector3.zero, Vector3.right, Vector3.one },
+                                UV = new Vector2[] { Vector2.zero, Vector2.right, Vector2.one },
+                                Materials = new ushort[] { 0, 1, 2 },
+                                Triangles = new int[][] { new int[] { 0, 1, 2 } },
+                                Normals = new Vector3[] { Vector3.zero, Vector3.right, Vector3.one }
+                            }
                         };
                     }
                 }
@@ -34,6 +47,60 @@ namespace SPUnitTest
             pack.UnPack(bytes, 0, out Region region2);
         }
 
+        [TestMethod]
+        public void TestRegionClassBase()
+        {
+            System.Random Random = new();
+
+            var pack = Packager.Create<RegionClass>();
+            RegionClass region = new();
+            region.MeshData = new()
+            {
+                Vertices = [Vector3.zero, Vector3.right, Vector3.one],
+                UV = [Vector2.zero, Vector2.right, Vector2.one],
+                Materials = [0, 1, 2],
+                Triangles = [new int[] { 0, 1, 2 }],
+                Normals = [Vector3.zero, Vector3.right, Vector3.one]
+            };
+            region.Chunks = new ChunkClass[RegionClass.Size, RegionClass.Size, RegionClass.Size];
+            for (int x = 0; x < RegionClass.Size; x++)
+            {
+                for (int y = 0; y < RegionClass.Size; y++)
+                {
+                    for (int z = 0; z < RegionClass.Size; z++)
+                    {
+                        region.Chunks[x, y, z] = new ChunkClass()
+                        {
+                            Voxels = new VoxelClass[ChunkClass.Size, ChunkClass.Size, ChunkClass.Size],
+                            MeshData = new MeshDataClass()
+                            {
+                                Vertices = [Vector3.zero, Vector3.right, Vector3.one],
+                                UV = [Vector2.zero, Vector2.right, Vector2.one],
+                                Materials = [0, 1, 2],
+                                Triangles = [new int[] { 0, 1, 2 }],
+                                Normals = [Vector3.zero, Vector3.right, Vector3.one]
+                            }
+                        };
+
+                        for(int x1 = 0; x1 < ChunkClass.Size; x1++)
+                        {
+                            for(int y1 = 0; y1 < ChunkClass.Size; y1++)
+                            {
+                                for(int z1 = 0; z1 < ChunkClass.Size; z1++)
+                                {
+                                    region.Chunks[x, y, z].Voxels[x1, y1, z1] = new VoxelClass((ushort)Random.Next(0, 10000));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            var bytes = pack.PackUP(region);
+            pack.UnPack(bytes, 0, out RegionClass region2);
+        }
+
+        #region Struct
         [StructLayout(LayoutKind.Sequential)]
         public struct Chunk
         {
@@ -212,24 +279,100 @@ namespace SPUnitTest
             public static implicit operator ByteAxis(byte axis) => new() { Byte = axis };
             public static implicit operator ByteAxis(sbyte axis) => new() { SByte = axis };
         }
+
+        public struct MeshData
+        {
+            public Vector3[] Vertices;
+            public Vector2[] UV;
+            public ushort[] Materials;
+            public Vector3[] Normals;
+            public Vector4[] Tangets;
+            public int[][] Triangles;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct ModelInfo
+        {
+            public ushort ID;
+            public Vector3 Position;
+            public Vector3 Scale;
+            public Vector3 Rotation;
+        }
+        #endregion
+
+
+        #region Class
+        public class ChunkClass
+        {
+            public const int Size = 5;
+
+            private const int HSize = Size / 2;
+            private static Vector3Int HSize3 = new Vector3Int(HSize, HSize, HSize);
+
+            public VoxelClass[,,] Voxels;
+            public MeshDataClass MeshData;
+        }
+
+        public class RegionClass
+        {
+            public const int Size = 3;
+            public ChunkClass[,,] Chunks;
+            public MeshDataClass MeshData;
+            public ModelInfoClass[] modelInfos;
+        }
+
+
+        public class VoxelClass
+        {
+            public static VoxelClass Air = new() { ID = 0 };
+
+            public ushort ID;
+            public ByteVector3 Angles;
+            public bool IsDecimalAngle;
+
+            public VoxelClass()
+            {
+
+            }
+
+            public VoxelClass(ushort iD)
+            {
+                ID = iD;
+            }
+
+            public VoxelClass(ushort iD, ByteVector3 angles)
+            {
+                ID = iD;
+                Angles = angles;
+            }
+
+            public VoxelClass(ushort iD, ByteVector3 angles, bool isDecimalAngle)
+            {
+                ID = iD;
+                Angles = angles;
+                IsDecimalAngle = isDecimalAngle;
+            }
+        }
+
+        public class MeshDataClass
+        {
+            public Vector3[] Vertices;
+            public Vector2[] UV;
+            public ushort[] Materials;
+            public Vector3[] Normals;
+            public Vector4[] Tangets;
+            public int[][] Triangles;
+        }
+
+        public class ModelInfoClass
+        {
+            public ushort ID;
+            public Vector3 Position;
+            public Vector3 Scale;
+            public Vector3 Rotation;
+        }
+        #endregion
     }
 
-    public struct MeshData
-    {
-        public Vector3[] Vertices;
-        public Vector2[] UV;
-        public ushort[] Materials;
-        public Vector3[] Normals;
-        public Vector4[] Tangets;
-        public int[][] Triangles;
-    }
 
-    [StructLayout(LayoutKind.Sequential)]
-    public struct ModelInfo
-    {
-        public ushort ID;
-        public Vector3 Position;
-        public Vector3 Scale;
-        public Vector3 Rotation;
-    }
 }

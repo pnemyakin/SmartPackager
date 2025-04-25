@@ -21,7 +21,7 @@
         /// <exception cref="System.OutOfMemoryException">Невозможно упаковать/распаковать данные в массив, используйте Stream для упаковки!</exception>
         public int GetCalcLengthInt()
         {
-            if(Length > 2147483591)
+            if(Length > 2147483591 || Length < 0)
                 throw new System.OutOfMemoryException();
 
             return (int)Length;

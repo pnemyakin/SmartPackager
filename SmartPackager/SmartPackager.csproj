@@ -20,6 +20,11 @@
 	  <DocumentationFile>bin\Release\SmartPackager.xml</DocumentationFile>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Update="Automatic\PackManagedAutomaticExtension_PackArrayRanks.g.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>PackManagedAutomaticExtension_PackArrayRanks.tt</DependentUpon>
+    </Compile>
     <Compile Update="Packager.g.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -39,5 +44,11 @@
     <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
     <PackageReference Include="System.Data.DataSetExtensions" Version="4.5.0" />    
 	<PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="4.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="Automatic\PackManagedAutomaticExtension_PackArrayRanks.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <LastGenOutput>PackManagedAutomaticExtension_PackArrayRanks.g.cs</LastGenOutput>
+    </None>
   </ItemGroup>
 </Project>

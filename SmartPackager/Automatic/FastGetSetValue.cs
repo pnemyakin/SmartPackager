@@ -20,7 +20,19 @@ namespace SmartPackager.Automatic
             {
                 case MemberTypes.Field:
                     var fieldInfo = (FieldInfo)memberInfo;
-                    return (container) => (TField)fieldInfo.GetValue(container);
+                    //return (container) => (TField)fieldInfo.GetValue(container);
+                    return (container) =>
+                    {
+                        try
+                        {
+                            var a = (TField)fieldInfo.GetValue(container);
+                        }
+                        catch
+                        {
+
+                        }
+                        return (TField)fieldInfo.GetValue(container);
+                    };
                 case MemberTypes.Property:
                     var propertyInfo = (PropertyInfo)memberInfo;
                     return (container) => (TField)propertyInfo.GetValue(container);

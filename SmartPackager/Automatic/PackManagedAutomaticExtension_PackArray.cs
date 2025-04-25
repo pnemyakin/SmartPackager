@@ -9,16 +9,16 @@ namespace SmartPackager.Automatic
 {
     using ByteStack;
     using System.Runtime.InteropServices;
+    using System.Xml.Linq;
     using PMAE = PackManagedAutomaticExtension_PackArray;
 
-    internal static class PackManagedAutomaticExtension_PackArray
+    internal static partial class PackManagedAutomaticExtension_PackArray
     {
         private static MethodInfo PackArray_MethodInfo => typeof(PMAE).GetMethod(nameof(PMAE.PackArray), MethodUtil.BindingFind);
         private static MethodInfo PackArrayRankOne_MethodInfo => typeof(PMAE).GetMethod(nameof(PMAE.PackArrayRankOne), MethodUtil.BindingFind);
 
 
         private delegate void Delegate_PackArray<TArray>(PackManagedAutomatic<TArray> pma);
-        private delegate void Delegate_PackArrayRankOne<TElement>(PackManagedAutomatic<TElement[]> pma, IPackagerMethod<TElement> pack);
 
         public static void Make<TArray>(PackManagedAutomatic<TArray> pma)
         {
@@ -27,21 +27,37 @@ namespace SmartPackager.Automatic
             dpa(pma);
         }
 
-
+        private static Dictionary<Type, MethodInfo> PackArrayRanksGenerics = new();
 
         private static void PackArray<TArray, TElement>(PackManagedAutomatic<TArray> pma) where TArray : class
         {
             IPackagerMethod<TElement> pack = Packager.GetMethod<TElement>();
+            var rank = typeof(TArray).GetArrayRank();
 
-            if (typeof(TArray).GetArrayRank() == 1)
+            if (rank == 1)
             {
                 PackArrayRankOne((PackManagedAutomatic<TElement[]>)(object)pma, pack);
             }
             else
             {
-                PackArrayRankMulty((PackManagedAutomatic<TArray>)(object)pma, pack);
-            }
+                if (PackArrayRanks.Count <= rank)
+                {
+                    throw new Exception($"Array rank {rank} is not supported!");
+                }
 
+                lock (PackArrayRanksGenerics)
+                {
+                    var type = typeof(TArray);
+                    if (!PackArrayRanksGenerics.TryGetValue(type, out MethodInfo packMethod))
+                    {
+                        packMethod = PackArrayRanks[rank].MakeGenericMethod(typeof(TElement));
+                        PackArrayRanksGenerics.Add(type, packMethod);
+                    }
+
+                    packMethod.Invoke(null, [pma, pack]);
+                }
+                //PackArrayRankMulty((PackManagedAutomatic<TArray>)(object)pma, pack);
+            }
         }
 
         private static void PackArrayRankOne<TElement>(PackManagedAutomatic<TElement[]> pma, IPackagerMethod<TElement> pack)
@@ -152,281 +168,6 @@ namespace SmartPackager.Automatic
 
                 pma.MembersPackUp = MemberPackUP;
                 pma.MembersUnPack = MemberUnPack;
-            }
-        }
-
-        private static void PackArrayRankMulty<TElement, TArray>(PackManagedAutomatic<TArray> pma, IPackagerMethod<TElement> pack) where TArray : class
-        {
-            var arrayLength = FastGetSetValue.BuildUntypedGetter<TArray, int>
-                (typeof(TArray).GetProperty(nameof(Array.Length), BindingFlags.Public | BindingFlags.Instance));
-
-            var methodRankLength = typeof(TArray).GetMethod(nameof(Array.GetLength), BindingFlags.Public | BindingFlags.Instance);
-            var rankLength = (Func<TArray, int, int>)methodRankLength.CreateDelegate(typeof(Func<TArray, int, int>));
-
-            int rank = typeof(TArray).GetArrayRank();
-
-            //размер одной структуры в памяти
-            int oneSizeInMemory = Marshal.SizeOf<TElement>();
-
-            void MainPackUp(ref StackWriter writer, TArray source, GenericPackUP<TArray> packUP)
-            {
-                if (writer.MakeReference(source))
-                {
-                    writer.WriteLength(arrayLength(source));
-                    for (int i = 0; i < rank; i++)
-                        writer.WriteLength(rankLength(source, i));
-                    packUP(ref writer, source);
-                }
-            }
-
-            pma.MainPackUp = MainPackUp;
-            void MainUnPack(ref StackReader reader, out TArray destination, GenericUnPack<TArray> unPack)
-            {
-                if (reader.ReadReference())
-                {
-                    destination = reader.GetReferenceObject<TArray>();
-                }
-                else
-                {
-                    destination = null;
-                    reader.AttachReference(destination);
-                    int arrLen = reader.ReadLength();
-                    int[] ranks = new int[rank];
-                    for (int i = 0; i < rank; i++)
-                    {
-                        ranks[i] = reader.ReadLength();
-                    }
-                    destination = (TArray)(object)Array.CreateInstance(typeof(TElement), ranks);
-                    unPack(ref reader, ref destination);
-                }
-            }
-            pma.MainUnPack = MainUnPack;
-
-            void MainGetSize(ref StackMeter meter, TArray source, GenericGetSize<TArray> getSize)
-            {
-                if (meter.MakeReference(source))
-                {
-                    meter.AddFixedSize((rank + 1) * sizeof(int));
-                    getSize(ref meter, source);
-                }
-            }
-            pma.MainGetSize = MainGetSize;
-
-
-            if (typeof(TElement).IsUnManaged())
-            {
-                var meterLocal = new StackMeter();
-                pack.GetSize(ref meterLocal, default);
-                int oneSize = meterLocal.GetCalcLengthInt();
-
-                void GetSize(ref StackMeter meter, TArray source)
-                {
-                    meter.AddFixedSize(oneSize * arrayLength(source));
-                }
-
-                pma.MembersGetSize = GetSize;
-            }
-            else
-            {
-                if (pack.IsFixedSize)
-                {
-                    var meterLocal = new StackMeter();
-                    pack.GetSize(ref meterLocal, default);
-                    int oneSize = meterLocal.GetCalcLengthInt();
-
-                    [SecurityCritical]
-                    unsafe void GetSize(ref StackMeter meter, TArray source)
-                    {
-                        meter.AddFixedSize(oneSize * arrayLength(source));
-                    }
-
-                    pma.MembersGetSize = GetSize;
-                }
-                else
-                {
-                    //Если это класс и он передаётся ссылкой
-                    if (typeof(TElement).IsByRef)
-                    {
-                        [SecurityCritical]
-                        unsafe void GetSize(ref StackMeter meter, TArray source)
-                        {
-                            int length = arrayLength(source);
-                            var handle = GCHandle.Alloc(source, GCHandleType.Normal);
-                            try
-                            {
-                                IntPtr* arrayPtr = (IntPtr*)Marshal.UnsafeAddrOfPinnedArrayElement((Array)(object)source, 0);
-
-                                for (int i = 0; i < length; i++)
-                                {
-                                    pack.GetSize(ref meter, Unsafe.AsRef<TElement>(arrayPtr + i));
-                                }
-                            }
-                            finally
-                            {
-                                handle.Free();
-                            }
-                        }
-
-                        pma.MembersGetSize = GetSize;
-                    }
-                    else //если это структура
-                    {
-                        [SecurityCritical]
-                        unsafe void GetSize(ref StackMeter meter, TArray source)
-                        {
-                            int length = arrayLength(source);
-                            var handle = GCHandle.Alloc(source, GCHandleType.Normal);
-                            try
-                            {
-                                IntPtr* arrayPtr = (IntPtr*)Marshal.UnsafeAddrOfPinnedArrayElement((Array)(object)source, 0);
-
-                                for (int i = 0; i < length; i++)
-                                {
-                                    pack.GetSize(ref meter, Unsafe.Read<TElement>(arrayPtr + i * oneSizeInMemory));
-                                }
-                            }
-                            finally
-                            {
-                                handle.Free();
-                            }
-                        }
-
-                        pma.MembersGetSize = GetSize;
-                    }
-                }
-            }
-
-            if (typeof(TElement).IsUnManaged())
-            {
-                var meterLocal = new StackMeter();
-                pack.GetSize(ref meterLocal, default);
-                int oneSize = meterLocal.GetCalcLengthInt();
-
-                [SecurityCritical]
-                unsafe void MemberPackUP(ref StackWriter writer, TArray source)
-                {
-                    var handle = GCHandle.Alloc(source, GCHandleType.Normal);
-                    try
-                    {
-                        IntPtr* arrayPtr = (IntPtr*)Marshal.UnsafeAddrOfPinnedArrayElement((Array)(object)source, 0);
-                        writer.Write(arrayPtr, arrayLength(source) * oneSize);
-                    }
-                    finally
-                    {
-                        handle.Free();
-                    }
-                }
-
-                [SecurityCritical]
-                unsafe void MemberUnPack(ref StackReader reader, ref TArray destination)
-                {
-                    var handle = GCHandle.Alloc(destination, GCHandleType.Normal);
-                    try
-                    {
-                        IntPtr* arrayPtr = (IntPtr*)Marshal.UnsafeAddrOfPinnedArrayElement((Array)(object)destination, 0);
-                        reader.Read(arrayPtr, arrayLength(destination) * oneSize);
-                    }
-                    finally
-                    {
-                        handle.Free();
-                    }
-                }
-
-                pma.MembersPackUp = MemberPackUP;
-                pma.MembersUnPack = MemberUnPack;
-            }
-            else
-            {
-                //Если это класс и он передаётся ссылкой
-                if (typeof(TElement).IsByRef)
-                {
-                    [SecurityCritical]
-                    unsafe void MemberPackUP(ref StackWriter writer, TArray source)
-                    {
-                        var handle = GCHandle.Alloc(source, GCHandleType.Normal);
-                        try
-                        {
-                            int arrayLen = arrayLength(source);
-                            IntPtr* arrayPtr = (IntPtr*)Marshal.UnsafeAddrOfPinnedArrayElement((Array)(object)source, 0);
-
-                            for (int i = 0; i < arrayLen; i++)
-                            {
-                                pack.PackUP(ref writer, Unsafe.AsRef<TElement>(arrayPtr + i));
-                            }
-                        }
-                        finally
-                        {
-                            handle.Free();
-                        }
-                    }
-
-                    [SecurityCritical]
-                    unsafe void MemberUnPack(ref StackReader reader, ref TArray destination)
-                    {
-                        var handle = GCHandle.Alloc(destination, GCHandleType.Normal);
-                        try
-                        {
-                            int arrayLen = arrayLength(destination);
-                            IntPtr* arrayPtr = (IntPtr*)Marshal.UnsafeAddrOfPinnedArrayElement((Array)(object)destination, 0);
-
-                            for (int i = 0; i < arrayLen; i++)
-                                pack.UnPack(ref reader, out Unsafe.AsRef<TElement>(arrayPtr + i));
-                        }
-                        finally
-                        {
-                            handle.Free();
-                        }
-                    }
-
-                    pma.MembersPackUp = MemberPackUP;
-                    pma.MembersUnPack = MemberUnPack;
-                }
-                else //если это структура
-                {
-                    [SecurityCritical]
-                    unsafe void MemberPackUP(ref StackWriter writer, TArray source)
-                    {
-                        var handle = GCHandle.Alloc(source, GCHandleType.Normal);
-                        try
-                        {
-                            int arrayLen = arrayLength(source);
-                            IntPtr* arrayPtr = (IntPtr*)Marshal.UnsafeAddrOfPinnedArrayElement((Array)(object)source, 0);
-
-                            for (int i = 0; i < arrayLen; i++)
-                            {
-                                pack.PackUP(ref writer, Unsafe.Read<TElement>(arrayPtr + i * oneSizeInMemory));
-                            }
-                        }
-                        finally
-                        {
-                            handle.Free();
-                        }
-                    }
-
-                    [SecurityCritical]
-                    unsafe void MemberUnPack(ref StackReader reader, ref TArray destination)
-                    {
-                        var handle = GCHandle.Alloc(destination, GCHandleType.Normal);
-                        try
-                        {
-                            int arrayLen = arrayLength(destination);
-                            IntPtr* arrayPtr = (IntPtr*)Marshal.UnsafeAddrOfPinnedArrayElement((Array)(object)destination, 0);
-
-                            for (int i = 0; i < arrayLen; i++)
-                            {
-                                pack.UnPack(ref reader, out var data);
-                                Unsafe.Write(arrayPtr + i * oneSizeInMemory, data);
-                            }
-                        }
-                        finally
-                        {
-                            handle.Free();
-                        }
-                    }
-
-                    pma.MembersPackUp = MemberPackUP;
-                    pma.MembersUnPack = MemberUnPack;
-                }
             }
         }
 
