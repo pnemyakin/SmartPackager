@@ -1,22 +1,22 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net48</TargetFramework>
+    <TargetFramework>netstandard2.1</TargetFramework>
     <OutputType>Library</OutputType>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
 	<LangVersion>latest</LangVersion>
-	<PlatformTarget>x64</PlatformTarget>
+	
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DefineConstants>TRACE;DEBUG;UNITY</DefineConstants>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <DocumentationFile>bin\Debug\SmartPackager.xml</DocumentationFile>
-    <PlatformTarget>x64</PlatformTarget>
+    
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
 	  <DefineConstants>TRACE;UNITY</DefineConstants>
       <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 	  <Optimize>true</Optimize>
-	  <PlatformTarget>x64</PlatformTarget>
+	  
 	  <DocumentationFile>bin\Release\SmartPackager.xml</DocumentationFile>
   </PropertyGroup>
   <ItemGroup>
@@ -32,13 +32,10 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="Packager.tt">
+    <None Include="Packager.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
       <LastGenOutput>Packager.g.cs</LastGenOutput>
-    </Content>
-  </ItemGroup>
-  <ItemGroup>
-    <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
+    </None>
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
