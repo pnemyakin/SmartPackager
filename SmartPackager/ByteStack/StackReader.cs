@@ -28,7 +28,10 @@ namespace SmartPackager.ByteStack
             WaitGetObject
         }
 
-        private readonly IUnsafeIO UnsafeArray;
+        // Tagged union — see StackWriter for explanation.
+        private UnsafeArray _array;
+        private UnsafeStream _stream;
+        private bool _isStream;
         private RefArray RefArray;
         /// <summary>
         /// Статус потока (ожидаймая следуйщая инструкция)
@@ -38,10 +41,41 @@ namespace SmartPackager.ByteStack
         private RefPoint Point_;
         private object GetObject_;
 
-        internal StackReader(IUnsafeIO unsafeArray) : this()
+        internal StackReader(UnsafeArray array) : this()
         {
-            UnsafeArray = unsafeArray;
+            _array = array;
+            _stream = default;
+            _isStream = false;
             Pos = 0;
+        }
+
+        internal StackReader(UnsafeStream stream) : this()
+        {
+            _array = default;
+            _stream = stream;
+            _isStream = true;
+            Pos = 0;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private T IOGet<T>(long offset) where T : unmanaged
+        {
+            if (_isStream) return _stream.Get<T>(offset);
+            else return _array.Get<T>(offset);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private T[] IOGet<T>(long offset, int size) where T : unmanaged
+        {
+            if (_isStream) return _stream.Get<T>(offset, size);
+            else return _array.Get<T>(offset, size);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private unsafe void IOReadUnsafeArray(IntPtr* ptr, long offset, int length)
+        {
+            if (_isStream) _stream.ReadUnsafeArray(ptr, offset, length);
+            else _array.ReadUnsafeArray(ptr, offset, length);
         }
 
 
@@ -61,7 +95,7 @@ namespace SmartPackager.ByteStack
         public unsafe void Read(IntPtr* point, int length)
         {
             CheckState(StreamState.Default);
-            UnsafeArray.ReadUnsafeArray(point, Pos, length);
+            IOReadUnsafeArray(point, Pos, length);
             Pos += length;
         }
 
@@ -74,7 +108,7 @@ namespace SmartPackager.ByteStack
         public unsafe T Read<T>() where T : unmanaged
         {
             CheckState(StreamState.Default);
-            var data = UnsafeArray.Get<T>(Pos);
+            var data = IOGet<T>(Pos);
             Pos += sizeof(T);
             return data;
         }
@@ -89,7 +123,7 @@ namespace SmartPackager.ByteStack
         public unsafe T[] Read<T>(int length) where T : unmanaged
         {
             CheckState(StreamState.Default);
-            var data = UnsafeArray.Get<T>(Pos, length);
+            var data = IOGet<T>(Pos, length);
             Pos += sizeof(T)*length;
             return data;
         }
@@ -99,10 +133,10 @@ namespace SmartPackager.ByteStack
         /// </summary>
         /// <returns></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public int ReadLength()
+        public unsafe int ReadLength()
         {
             CheckState(StreamState.Default);
-            var len = UnsafeArray.Get<int>(Pos);
+            var len = IOGet<int>(Pos);
             Pos += sizeof(int);
             return len;
         }
@@ -112,10 +146,10 @@ namespace SmartPackager.ByteStack
         /// </summary>
         /// <returns>если true то необходимо получить объект (GetReferenceObject) иначе создать ссылку и объект (AttachReference)</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool ReadReference()
+        public unsafe bool ReadReference()
         {
             CheckState(StreamState.Default);
-            long pos = UnsafeArray.Get<long>(Pos);
+            long pos = IOGet<long>(Pos);
             Pos += sizeof(long);
             if (pos == RefPoint.NULL)
             {

@@ -306,11 +306,12 @@ namespace SPUnitTest
         [TestMethod]
         public void TestDictionary()
         {
-            SmartPackager.Collections.Generic.Dll.Plug(false);
-
             var pack = SmartPackager.Packager.Create<Dictionary<string, int>>();
-            Assert.AreEqual(pack.CalcNeedSize(null), 8);
-            Assert.IsTrue(pack.CalcNeedSize(new Dictionary<string, int>()) > 8);
+            // Новый формат: [int count] где -1 = null.
+            // null  → WriteLength(-1) = sizeof(int) = 4 байта
+            // empty → WriteLength(0)  = sizeof(int) = 4 байта
+            Assert.AreEqual(pack.CalcNeedSize(null), sizeof(int));
+            Assert.AreEqual(pack.CalcNeedSize(new Dictionary<string, int>()), sizeof(int));
 
             pack.UnPack(pack.PackUP(null), 0, out var testD0);
             Assert.IsNull(testD0);

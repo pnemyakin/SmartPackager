@@ -140,4 +140,28 @@ public class PackBenchmarks
         _intPacker.UnPack(b, 0, out int v);
         return v;
     }
+
+    // ──────────────── ZERO-ALLOC (pre-allocated buffer) ──────────────────────
+    // Показывает «чистую» стоимость сериализации без выделения массива.
+    // Ожидаем 0 B Allocated после фикса closure.
+
+    [Benchmark(Description = "Pack int → preallocated buf (0-alloc)")]
+    public void Pack_Int_PreAlloc() => _intPacker.PackUP(_intBytes, 0, _intData);
+
+    [Benchmark(Description = "Unpack int ← preallocated buf (0-alloc)")]
+    public int Unpack_Int_PreAlloc()
+    {
+        _intPacker.UnPack(_intBytes, 0, out int v);
+        return v;
+    }
+
+    [Benchmark(Description = "Pack PlayerData → preallocated buf (0-alloc)")]
+    public void Pack_Player_PreAlloc() => _playerPacker.PackUP(_playerBytes, 0, _playerData);
+
+    [Benchmark(Description = "Unpack PlayerData ← preallocated buf (0-alloc)")]
+    public PlayerData Unpack_Player_PreAlloc()
+    {
+        _playerPacker.UnPack(_playerBytes, 0, out PlayerData v);
+        return v;
+    }
 }

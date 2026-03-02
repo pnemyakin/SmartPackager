@@ -326,38 +326,42 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1)
+            public unsafe byte[] PackUP(T1 t1)
             {
                 byte[] destination = new byte[CalcNeedSize(t1)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1)
             {
                 T1 t1_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
-                });
+                }
                 t1 = t1_;
             }
             /// <summary>
@@ -410,42 +414,46 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2)
+            public unsafe byte[] PackUP(T1 t1, T2 t2)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
             }
@@ -507,46 +515,50 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
                 T3 t3_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -617,50 +629,54 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
                     Ipm4.PackUP(ref writer, t4);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
                     Ipm4.PackUP(ref writer, t4);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
                 T3 t3_ = default;
                 T4 t4_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
                     Ipm4.UnPack(ref reader, out t4_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -740,54 +756,58 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
                     Ipm4.PackUP(ref writer, t4);
                     Ipm5.PackUP(ref writer, t5);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
                     Ipm4.PackUP(ref writer, t4);
                     Ipm5.PackUP(ref writer, t5);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
                 T3 t3_ = default;
                 T4 t4_ = default;
                 T5 t5_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
                     Ipm4.UnPack(ref reader, out t4_);
                     Ipm5.UnPack(ref reader, out t5_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -876,41 +896,43 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
                     Ipm4.PackUP(ref writer, t4);
                     Ipm5.PackUP(ref writer, t5);
                     Ipm6.PackUP(ref writer, t6);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5, t6)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
                     Ipm4.PackUP(ref writer, t4);
                     Ipm5.PackUP(ref writer, t5);
                     Ipm6.PackUP(ref writer, t6);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -918,16 +940,18 @@ namespace SmartPackager
                 T4 t4_ = default;
                 T5 t5_ = default;
                 T6 t6_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
                     Ipm4.UnPack(ref reader, out t4_);
                     Ipm5.UnPack(ref reader, out t5_);
                     Ipm6.UnPack(ref reader, out t6_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -1025,11 +1049,13 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -1037,17 +1063,17 @@ namespace SmartPackager
                     Ipm5.PackUP(ref writer, t5);
                     Ipm6.PackUP(ref writer, t6);
                     Ipm7.PackUP(ref writer, t7);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5, t6, t7)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -1055,13 +1081,13 @@ namespace SmartPackager
                     Ipm5.PackUP(ref writer, t5);
                     Ipm6.PackUP(ref writer, t6);
                     Ipm7.PackUP(ref writer, t7);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -1070,9 +1096,11 @@ namespace SmartPackager
                 T5 t5_ = default;
                 T6 t6_ = default;
                 T7 t7_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -1080,7 +1108,7 @@ namespace SmartPackager
                     Ipm5.UnPack(ref reader, out t5_);
                     Ipm6.UnPack(ref reader, out t6_);
                     Ipm7.UnPack(ref reader, out t7_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -1187,11 +1215,13 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -1200,17 +1230,17 @@ namespace SmartPackager
                     Ipm6.PackUP(ref writer, t6);
                     Ipm7.PackUP(ref writer, t7);
                     Ipm8.PackUP(ref writer, t8);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5, t6, t7, t8)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -1219,13 +1249,13 @@ namespace SmartPackager
                     Ipm6.PackUP(ref writer, t6);
                     Ipm7.PackUP(ref writer, t7);
                     Ipm8.PackUP(ref writer, t8);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -1235,9 +1265,11 @@ namespace SmartPackager
                 T6 t6_ = default;
                 T7 t7_ = default;
                 T8 t8_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -1246,7 +1278,7 @@ namespace SmartPackager
                     Ipm6.UnPack(ref reader, out t6_);
                     Ipm7.UnPack(ref reader, out t7_);
                     Ipm8.UnPack(ref reader, out t8_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -1362,11 +1394,13 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -1376,17 +1410,17 @@ namespace SmartPackager
                     Ipm7.PackUP(ref writer, t7);
                     Ipm8.PackUP(ref writer, t8);
                     Ipm9.PackUP(ref writer, t9);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5, t6, t7, t8, t9)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -1396,13 +1430,13 @@ namespace SmartPackager
                     Ipm7.PackUP(ref writer, t7);
                     Ipm8.PackUP(ref writer, t8);
                     Ipm9.PackUP(ref writer, t9);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -1413,9 +1447,11 @@ namespace SmartPackager
                 T7 t7_ = default;
                 T8 t8_ = default;
                 T9 t9_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -1425,7 +1461,7 @@ namespace SmartPackager
                     Ipm7.UnPack(ref reader, out t7_);
                     Ipm8.UnPack(ref reader, out t8_);
                     Ipm9.UnPack(ref reader, out t9_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -1550,11 +1586,13 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -1565,17 +1603,17 @@ namespace SmartPackager
                     Ipm8.PackUP(ref writer, t8);
                     Ipm9.PackUP(ref writer, t9);
                     Ipm10.PackUP(ref writer, t10);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -1586,13 +1624,13 @@ namespace SmartPackager
                     Ipm8.PackUP(ref writer, t8);
                     Ipm9.PackUP(ref writer, t9);
                     Ipm10.PackUP(ref writer, t10);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -1604,9 +1642,11 @@ namespace SmartPackager
                 T8 t8_ = default;
                 T9 t9_ = default;
                 T10 t10_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -1617,7 +1657,7 @@ namespace SmartPackager
                     Ipm8.UnPack(ref reader, out t8_);
                     Ipm9.UnPack(ref reader, out t9_);
                     Ipm10.UnPack(ref reader, out t10_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -1751,11 +1791,13 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -1767,17 +1809,17 @@ namespace SmartPackager
                     Ipm9.PackUP(ref writer, t9);
                     Ipm10.PackUP(ref writer, t10);
                     Ipm11.PackUP(ref writer, t11);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -1789,13 +1831,13 @@ namespace SmartPackager
                     Ipm9.PackUP(ref writer, t9);
                     Ipm10.PackUP(ref writer, t10);
                     Ipm11.PackUP(ref writer, t11);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -1808,9 +1850,11 @@ namespace SmartPackager
                 T9 t9_ = default;
                 T10 t10_ = default;
                 T11 t11_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -1822,7 +1866,7 @@ namespace SmartPackager
                     Ipm9.UnPack(ref reader, out t9_);
                     Ipm10.UnPack(ref reader, out t10_);
                     Ipm11.UnPack(ref reader, out t11_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -1965,11 +2009,13 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -1982,17 +2028,17 @@ namespace SmartPackager
                     Ipm10.PackUP(ref writer, t10);
                     Ipm11.PackUP(ref writer, t11);
                     Ipm12.PackUP(ref writer, t12);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -2005,13 +2051,13 @@ namespace SmartPackager
                     Ipm10.PackUP(ref writer, t10);
                     Ipm11.PackUP(ref writer, t11);
                     Ipm12.PackUP(ref writer, t12);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -2025,9 +2071,11 @@ namespace SmartPackager
                 T10 t10_ = default;
                 T11 t11_ = default;
                 T12 t12_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -2040,7 +2088,7 @@ namespace SmartPackager
                     Ipm10.UnPack(ref reader, out t10_);
                     Ipm11.UnPack(ref reader, out t11_);
                     Ipm12.UnPack(ref reader, out t12_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -2192,11 +2240,13 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -2210,17 +2260,17 @@ namespace SmartPackager
                     Ipm11.PackUP(ref writer, t11);
                     Ipm12.PackUP(ref writer, t12);
                     Ipm13.PackUP(ref writer, t13);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -2234,13 +2284,13 @@ namespace SmartPackager
                     Ipm11.PackUP(ref writer, t11);
                     Ipm12.PackUP(ref writer, t12);
                     Ipm13.PackUP(ref writer, t13);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -2255,9 +2305,11 @@ namespace SmartPackager
                 T11 t11_ = default;
                 T12 t12_ = default;
                 T13 t13_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -2271,7 +2323,7 @@ namespace SmartPackager
                     Ipm11.UnPack(ref reader, out t11_);
                     Ipm12.UnPack(ref reader, out t12_);
                     Ipm13.UnPack(ref reader, out t13_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -2432,11 +2484,13 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -2451,17 +2505,17 @@ namespace SmartPackager
                     Ipm12.PackUP(ref writer, t12);
                     Ipm13.PackUP(ref writer, t13);
                     Ipm14.PackUP(ref writer, t14);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -2476,13 +2530,13 @@ namespace SmartPackager
                     Ipm12.PackUP(ref writer, t12);
                     Ipm13.PackUP(ref writer, t13);
                     Ipm14.PackUP(ref writer, t14);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -2498,9 +2552,11 @@ namespace SmartPackager
                 T12 t12_ = default;
                 T13 t13_ = default;
                 T14 t14_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -2515,7 +2571,7 @@ namespace SmartPackager
                     Ipm12.UnPack(ref reader, out t12_);
                     Ipm13.UnPack(ref reader, out t13_);
                     Ipm14.UnPack(ref reader, out t14_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -2685,11 +2741,13 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -2705,17 +2763,17 @@ namespace SmartPackager
                     Ipm13.PackUP(ref writer, t13);
                     Ipm14.PackUP(ref writer, t14);
                     Ipm15.PackUP(ref writer, t15);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -2731,13 +2789,13 @@ namespace SmartPackager
                     Ipm13.PackUP(ref writer, t13);
                     Ipm14.PackUP(ref writer, t14);
                     Ipm15.PackUP(ref writer, t15);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -2754,9 +2812,11 @@ namespace SmartPackager
                 T13 t13_ = default;
                 T14 t14_ = default;
                 T15 t15_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -2772,7 +2832,7 @@ namespace SmartPackager
                     Ipm13.UnPack(ref reader, out t13_);
                     Ipm14.UnPack(ref reader, out t14_);
                     Ipm15.UnPack(ref reader, out t15_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -2951,11 +3011,13 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -2972,17 +3034,17 @@ namespace SmartPackager
                     Ipm14.PackUP(ref writer, t14);
                     Ipm15.PackUP(ref writer, t15);
                     Ipm16.PackUP(ref writer, t16);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -2999,13 +3061,13 @@ namespace SmartPackager
                     Ipm14.PackUP(ref writer, t14);
                     Ipm15.PackUP(ref writer, t15);
                     Ipm16.PackUP(ref writer, t16);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -3023,9 +3085,11 @@ namespace SmartPackager
                 T14 t14_ = default;
                 T15 t15_ = default;
                 T16 t16_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -3042,7 +3106,7 @@ namespace SmartPackager
                     Ipm14.UnPack(ref reader, out t14_);
                     Ipm15.UnPack(ref reader, out t15_);
                     Ipm16.UnPack(ref reader, out t16_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -3230,11 +3294,13 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -3252,17 +3318,17 @@ namespace SmartPackager
                     Ipm15.PackUP(ref writer, t15);
                     Ipm16.PackUP(ref writer, t16);
                     Ipm17.PackUP(ref writer, t17);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16, t17)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -3280,13 +3346,13 @@ namespace SmartPackager
                     Ipm15.PackUP(ref writer, t15);
                     Ipm16.PackUP(ref writer, t16);
                     Ipm17.PackUP(ref writer, t17);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -3305,9 +3371,11 @@ namespace SmartPackager
                 T15 t15_ = default;
                 T16 t16_ = default;
                 T17 t17_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -3325,7 +3393,7 @@ namespace SmartPackager
                     Ipm15.UnPack(ref reader, out t15_);
                     Ipm16.UnPack(ref reader, out t16_);
                     Ipm17.UnPack(ref reader, out t17_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -3522,11 +3590,13 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -3545,17 +3615,17 @@ namespace SmartPackager
                     Ipm16.PackUP(ref writer, t16);
                     Ipm17.PackUP(ref writer, t17);
                     Ipm18.PackUP(ref writer, t18);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16, t17, t18)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -3574,13 +3644,13 @@ namespace SmartPackager
                     Ipm16.PackUP(ref writer, t16);
                     Ipm17.PackUP(ref writer, t17);
                     Ipm18.PackUP(ref writer, t18);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -3600,9 +3670,11 @@ namespace SmartPackager
                 T16 t16_ = default;
                 T17 t17_ = default;
                 T18 t18_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -3621,7 +3693,7 @@ namespace SmartPackager
                     Ipm16.UnPack(ref reader, out t16_);
                     Ipm17.UnPack(ref reader, out t17_);
                     Ipm18.UnPack(ref reader, out t18_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -3827,11 +3899,13 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -3851,17 +3925,17 @@ namespace SmartPackager
                     Ipm17.PackUP(ref writer, t17);
                     Ipm18.PackUP(ref writer, t18);
                     Ipm19.PackUP(ref writer, t19);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16, t17, t18, t19)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -3881,13 +3955,13 @@ namespace SmartPackager
                     Ipm17.PackUP(ref writer, t17);
                     Ipm18.PackUP(ref writer, t18);
                     Ipm19.PackUP(ref writer, t19);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -3908,9 +3982,11 @@ namespace SmartPackager
                 T17 t17_ = default;
                 T18 t18_ = default;
                 T19 t19_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -3930,7 +4006,7 @@ namespace SmartPackager
                     Ipm17.UnPack(ref reader, out t17_);
                     Ipm18.UnPack(ref reader, out t18_);
                     Ipm19.UnPack(ref reader, out t19_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -4145,11 +4221,13 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -4170,17 +4248,17 @@ namespace SmartPackager
                     Ipm18.PackUP(ref writer, t18);
                     Ipm19.PackUP(ref writer, t19);
                     Ipm20.PackUP(ref writer, t20);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16, t17, t18, t19, t20)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -4201,13 +4279,13 @@ namespace SmartPackager
                     Ipm18.PackUP(ref writer, t18);
                     Ipm19.PackUP(ref writer, t19);
                     Ipm20.PackUP(ref writer, t20);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -4229,9 +4307,11 @@ namespace SmartPackager
                 T18 t18_ = default;
                 T19 t19_ = default;
                 T20 t20_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -4252,7 +4332,7 @@ namespace SmartPackager
                     Ipm18.UnPack(ref reader, out t18_);
                     Ipm19.UnPack(ref reader, out t19_);
                     Ipm20.UnPack(ref reader, out t20_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -4476,11 +4556,13 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -4502,17 +4584,17 @@ namespace SmartPackager
                     Ipm19.PackUP(ref writer, t19);
                     Ipm20.PackUP(ref writer, t20);
                     Ipm21.PackUP(ref writer, t21);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16, t17, t18, t19, t20, t21)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -4534,13 +4616,13 @@ namespace SmartPackager
                     Ipm19.PackUP(ref writer, t19);
                     Ipm20.PackUP(ref writer, t20);
                     Ipm21.PackUP(ref writer, t21);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -4563,9 +4645,11 @@ namespace SmartPackager
                 T19 t19_ = default;
                 T20 t20_ = default;
                 T21 t21_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -4587,7 +4671,7 @@ namespace SmartPackager
                     Ipm19.UnPack(ref reader, out t19_);
                     Ipm20.UnPack(ref reader, out t20_);
                     Ipm21.UnPack(ref reader, out t21_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -4820,11 +4904,13 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -4847,17 +4933,17 @@ namespace SmartPackager
                     Ipm20.PackUP(ref writer, t20);
                     Ipm21.PackUP(ref writer, t21);
                     Ipm22.PackUP(ref writer, t22);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16, t17, t18, t19, t20, t21, t22)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -4880,13 +4966,13 @@ namespace SmartPackager
                     Ipm20.PackUP(ref writer, t20);
                     Ipm21.PackUP(ref writer, t21);
                     Ipm22.PackUP(ref writer, t22);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -4910,9 +4996,11 @@ namespace SmartPackager
                 T20 t20_ = default;
                 T21 t21_ = default;
                 T22 t22_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -4935,7 +5023,7 @@ namespace SmartPackager
                     Ipm20.UnPack(ref reader, out t20_);
                     Ipm21.UnPack(ref reader, out t21_);
                     Ipm22.UnPack(ref reader, out t22_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -5177,11 +5265,13 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -5205,17 +5295,17 @@ namespace SmartPackager
                     Ipm21.PackUP(ref writer, t21);
                     Ipm22.PackUP(ref writer, t22);
                     Ipm23.PackUP(ref writer, t23);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16, t17, t18, t19, t20, t21, t22, t23)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -5239,13 +5329,13 @@ namespace SmartPackager
                     Ipm21.PackUP(ref writer, t21);
                     Ipm22.PackUP(ref writer, t22);
                     Ipm23.PackUP(ref writer, t23);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -5270,9 +5360,11 @@ namespace SmartPackager
                 T21 t21_ = default;
                 T22 t22_ = default;
                 T23 t23_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -5296,7 +5388,7 @@ namespace SmartPackager
                     Ipm21.UnPack(ref reader, out t21_);
                     Ipm22.UnPack(ref reader, out t22_);
                     Ipm23.UnPack(ref reader, out t23_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -5547,11 +5639,13 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -5576,17 +5670,17 @@ namespace SmartPackager
                     Ipm22.PackUP(ref writer, t22);
                     Ipm23.PackUP(ref writer, t23);
                     Ipm24.PackUP(ref writer, t24);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16, t17, t18, t19, t20, t21, t22, t23, t24)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -5611,13 +5705,13 @@ namespace SmartPackager
                     Ipm22.PackUP(ref writer, t22);
                     Ipm23.PackUP(ref writer, t23);
                     Ipm24.PackUP(ref writer, t24);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -5643,9 +5737,11 @@ namespace SmartPackager
                 T22 t22_ = default;
                 T23 t23_ = default;
                 T24 t24_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -5670,7 +5766,7 @@ namespace SmartPackager
                     Ipm22.UnPack(ref reader, out t22_);
                     Ipm23.UnPack(ref reader, out t23_);
                     Ipm24.UnPack(ref reader, out t24_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -5930,11 +6026,13 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -5960,17 +6058,17 @@ namespace SmartPackager
                     Ipm23.PackUP(ref writer, t23);
                     Ipm24.PackUP(ref writer, t24);
                     Ipm25.PackUP(ref writer, t25);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16, t17, t18, t19, t20, t21, t22, t23, t24, t25)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -5996,13 +6094,13 @@ namespace SmartPackager
                     Ipm23.PackUP(ref writer, t23);
                     Ipm24.PackUP(ref writer, t24);
                     Ipm25.PackUP(ref writer, t25);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -6029,9 +6127,11 @@ namespace SmartPackager
                 T23 t23_ = default;
                 T24 t24_ = default;
                 T25 t25_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -6057,7 +6157,7 @@ namespace SmartPackager
                     Ipm23.UnPack(ref reader, out t23_);
                     Ipm24.UnPack(ref reader, out t24_);
                     Ipm25.UnPack(ref reader, out t25_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -6326,11 +6426,13 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -6357,17 +6459,17 @@ namespace SmartPackager
                     Ipm24.PackUP(ref writer, t24);
                     Ipm25.PackUP(ref writer, t25);
                     Ipm26.PackUP(ref writer, t26);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16, t17, t18, t19, t20, t21, t22, t23, t24, t25, t26)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -6394,13 +6496,13 @@ namespace SmartPackager
                     Ipm24.PackUP(ref writer, t24);
                     Ipm25.PackUP(ref writer, t25);
                     Ipm26.PackUP(ref writer, t26);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -6428,9 +6530,11 @@ namespace SmartPackager
                 T24 t24_ = default;
                 T25 t25_ = default;
                 T26 t26_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -6457,7 +6561,7 @@ namespace SmartPackager
                     Ipm24.UnPack(ref reader, out t24_);
                     Ipm25.UnPack(ref reader, out t25_);
                     Ipm26.UnPack(ref reader, out t26_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -6735,11 +6839,13 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -6767,17 +6873,17 @@ namespace SmartPackager
                     Ipm25.PackUP(ref writer, t25);
                     Ipm26.PackUP(ref writer, t26);
                     Ipm27.PackUP(ref writer, t27);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16, t17, t18, t19, t20, t21, t22, t23, t24, t25, t26, t27)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -6805,13 +6911,13 @@ namespace SmartPackager
                     Ipm25.PackUP(ref writer, t25);
                     Ipm26.PackUP(ref writer, t26);
                     Ipm27.PackUP(ref writer, t27);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -6840,9 +6946,11 @@ namespace SmartPackager
                 T25 t25_ = default;
                 T26 t26_ = default;
                 T27 t27_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -6870,7 +6978,7 @@ namespace SmartPackager
                     Ipm25.UnPack(ref reader, out t25_);
                     Ipm26.UnPack(ref reader, out t26_);
                     Ipm27.UnPack(ref reader, out t27_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -7157,11 +7265,13 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -7190,17 +7300,17 @@ namespace SmartPackager
                     Ipm26.PackUP(ref writer, t26);
                     Ipm27.PackUP(ref writer, t27);
                     Ipm28.PackUP(ref writer, t28);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16, t17, t18, t19, t20, t21, t22, t23, t24, t25, t26, t27, t28)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -7229,13 +7339,13 @@ namespace SmartPackager
                     Ipm26.PackUP(ref writer, t26);
                     Ipm27.PackUP(ref writer, t27);
                     Ipm28.PackUP(ref writer, t28);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -7265,9 +7375,11 @@ namespace SmartPackager
                 T26 t26_ = default;
                 T27 t27_ = default;
                 T28 t28_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -7296,7 +7408,7 @@ namespace SmartPackager
                     Ipm26.UnPack(ref reader, out t26_);
                     Ipm27.UnPack(ref reader, out t27_);
                     Ipm28.UnPack(ref reader, out t28_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -7592,11 +7704,13 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -7626,17 +7740,17 @@ namespace SmartPackager
                     Ipm27.PackUP(ref writer, t27);
                     Ipm28.PackUP(ref writer, t28);
                     Ipm29.PackUP(ref writer, t29);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16, t17, t18, t19, t20, t21, t22, t23, t24, t25, t26, t27, t28, t29)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -7666,13 +7780,13 @@ namespace SmartPackager
                     Ipm27.PackUP(ref writer, t27);
                     Ipm28.PackUP(ref writer, t28);
                     Ipm29.PackUP(ref writer, t29);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -7703,9 +7817,11 @@ namespace SmartPackager
                 T27 t27_ = default;
                 T28 t28_ = default;
                 T29 t29_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -7735,7 +7851,7 @@ namespace SmartPackager
                     Ipm27.UnPack(ref reader, out t27_);
                     Ipm28.UnPack(ref reader, out t28_);
                     Ipm29.UnPack(ref reader, out t29_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -8040,11 +8156,13 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -8075,17 +8193,17 @@ namespace SmartPackager
                     Ipm28.PackUP(ref writer, t28);
                     Ipm29.PackUP(ref writer, t29);
                     Ipm30.PackUP(ref writer, t30);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16, t17, t18, t19, t20, t21, t22, t23, t24, t25, t26, t27, t28, t29, t30)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -8116,13 +8234,13 @@ namespace SmartPackager
                     Ipm28.PackUP(ref writer, t28);
                     Ipm29.PackUP(ref writer, t29);
                     Ipm30.PackUP(ref writer, t30);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -8154,9 +8272,11 @@ namespace SmartPackager
                 T28 t28_ = default;
                 T29 t29_ = default;
                 T30 t30_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -8187,7 +8307,7 @@ namespace SmartPackager
                     Ipm28.UnPack(ref reader, out t28_);
                     Ipm29.UnPack(ref reader, out t29_);
                     Ipm30.UnPack(ref reader, out t30_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -8501,11 +8621,13 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -8537,17 +8659,17 @@ namespace SmartPackager
                     Ipm29.PackUP(ref writer, t29);
                     Ipm30.PackUP(ref writer, t30);
                     Ipm31.PackUP(ref writer, t31);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16, t17, t18, t19, t20, t21, t22, t23, t24, t25, t26, t27, t28, t29, t30, t31)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -8579,13 +8701,13 @@ namespace SmartPackager
                     Ipm29.PackUP(ref writer, t29);
                     Ipm30.PackUP(ref writer, t30);
                     Ipm31.PackUP(ref writer, t31);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -8618,9 +8740,11 @@ namespace SmartPackager
                 T29 t29_ = default;
                 T30 t30_ = default;
                 T31 t31_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -8652,7 +8776,7 @@ namespace SmartPackager
                     Ipm29.UnPack(ref reader, out t29_);
                     Ipm30.UnPack(ref reader, out t30_);
                     Ipm31.UnPack(ref reader, out t31_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;
@@ -8975,11 +9099,13 @@ namespace SmartPackager
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32)
+            public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32)
             {
-                UnsafeArray.UseArray(destination, offset, (ref UnsafeArray array) =>
+                int __length = destination.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -9012,17 +9138,17 @@ namespace SmartPackager
                     Ipm30.PackUP(ref writer, t30);
                     Ipm31.PackUP(ref writer, t31);
                     Ipm32.PackUP(ref writer, t32);
-                });
+                }
             }
             /// <summary>
             /// Упаковывает данные в массив
             /// </summary>
-            public byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32)
+            public unsafe byte[] PackUP(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32)
             {
                 byte[] destination = new byte[CalcNeedSize(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16, t17, t18, t19, t20, t21, t22, t23, t24, t25, t26, t27, t28, t29, t30, t31, t32)];
-                UnsafeArray.UseArray(destination, 0, (ref UnsafeArray array) =>
+                fixed (byte* __buf = destination)
                 {
-                    StackWriter writer = new StackWriter(array);
+                    StackWriter writer = new StackWriter(UnsafeArray.Create(__buf, destination.Length));
                     Ipm1.PackUP(ref writer, t1);
                     Ipm2.PackUP(ref writer, t2);
                     Ipm3.PackUP(ref writer, t3);
@@ -9055,13 +9181,13 @@ namespace SmartPackager
                     Ipm30.PackUP(ref writer, t30);
                     Ipm31.PackUP(ref writer, t31);
                     Ipm32.PackUP(ref writer, t32);
-                });
+                }
                 return destination;
             }
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32)
+            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -9095,9 +9221,11 @@ namespace SmartPackager
                 T30 t30_ = default;
                 T31 t31_ = default;
                 T32 t32_ = default;
-                UnsafeArray.UseArray(source, offset, (ref UnsafeArray array) =>
+                int __length = source.Length - offset;
+                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(array);
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -9130,7 +9258,7 @@ namespace SmartPackager
                     Ipm30.UnPack(ref reader, out t30_);
                     Ipm31.UnPack(ref reader, out t31_);
                     Ipm32.UnPack(ref reader, out t32_);
-                });
+                }
                 t1 = t1_;
                 t2 = t2_;
                 t3 = t3_;

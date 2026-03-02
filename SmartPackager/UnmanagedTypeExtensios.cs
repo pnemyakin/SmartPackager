@@ -10,7 +10,8 @@ namespace SmartPackager
     /// </summary>
     public static class UnmanagedTypeExtensios
     {
-        private static readonly Dictionary<int, bool> cachedTypes = new Dictionary<int, bool>();
+        private static readonly Dictionary<Type, bool> cachedTypes = new Dictionary<Type, bool>();
+        private static readonly object _cacheLock = new object();
 
         /// <summary>
         /// Проверяет, является ли тип управляемым
@@ -19,17 +20,22 @@ namespace SmartPackager
         /// <returns>returned true if type is unmanaged</returns>
         public static bool IsUnManaged(this Type t)
         {
-            if (cachedTypes.TryGetValue(t.FullName.GetHashCode(), out bool result))
+            lock (_cacheLock)
+            {
+                if (cachedTypes.TryGetValue(t, out bool result))
+                    return result;
+
+                if (t.IsPrimitive || t.IsPointer || t.IsEnum)
+                    result = true;
+                else if (t.IsGenericType || !t.IsValueType)
+                    result = false;
+                else
+                    result = t.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)
+                              .All(x => x.FieldType.IsUnManaged());
+
+                cachedTypes[t] = result;
                 return result;
-            else if (t.IsPrimitive || t.IsPointer || t.IsEnum)
-                result = true;
-            else if (t.IsGenericType || !t.IsValueType)
-                result = false;
-            else
-                result = t.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance).
-                    All(x => x.FieldType.IsUnManaged());
-            cachedTypes.Add(t.FullName.GetHashCode(), result);
-            return result;
+            }
         }
     }
 }

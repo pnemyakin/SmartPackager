@@ -12,15 +12,51 @@ namespace SmartPackager.ByteStack
     /// </summary>
     public struct StackWriter
     {
-        private readonly IUnsafeIO UnsafeArray;
+        // Tagged union: stores either an UnsafeArray (byte[] path) or UnsafeStream (Stream path).
+        // Avoids boxing IUnsafeIO to an interface — zero allocations on the byte[] path.
+        private UnsafeArray _array;
+        private UnsafeStream _stream;
+        private bool _isStream;
         private RefArray RefArray;
         private long Pos;
 
-        internal StackWriter(IUnsafeIO unsafeArray)
+        internal StackWriter(UnsafeArray array)
         {
-            UnsafeArray = unsafeArray;
+            _array = array;
+            _stream = default;
+            _isStream = false;
             RefArray = new RefArray();
             Pos = 0;
+        }
+
+        internal StackWriter(UnsafeStream stream)
+        {
+            _array = default;
+            _stream = stream;
+            _isStream = true;
+            RefArray = new RefArray();
+            Pos = 0;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private unsafe void IOSet<T>(long offset, T val) where T : unmanaged
+        {
+            if (_isStream) _stream.Set(offset, val);
+            else _array.Set(offset, val);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private unsafe void IOSet<T>(long offset, T[] array) where T : unmanaged
+        {
+            if (_isStream) _stream.Set(offset, array);
+            else _array.Set(offset, array);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private unsafe void IOWriteUnsafeArray(IntPtr* ptr, long offset, int length)
+        {
+            if (_isStream) _stream.WriteUnsafeArray(ptr, offset, length);
+            else _array.WriteUnsafeArray(ptr, offset, length);
         }
 
         /// <summary>
@@ -30,7 +66,7 @@ namespace SmartPackager.ByteStack
         /// <param name="length"></param>
         public unsafe void Write(IntPtr* point, int length)
         {
-            UnsafeArray.WriteUnsafeArray(point, Pos, length);
+            IOWriteUnsafeArray(point, Pos, length);
             Pos += length;
         }
 
@@ -41,7 +77,7 @@ namespace SmartPackager.ByteStack
         /// <param name="val">значение</param>
         public unsafe void Write<T>(T val) where T : unmanaged
         {
-            UnsafeArray.Set(Pos, val);
+            IOSet(Pos, val);
             Pos += sizeof(T);
         }
 
@@ -52,7 +88,7 @@ namespace SmartPackager.ByteStack
         /// <param name="val">массив</param>
         public unsafe void Write<T>(T[] val) where T : unmanaged
         {
-            UnsafeArray.Set(Pos, val);
+            IOSet(Pos, val);
             Pos += sizeof(T) * val.Length;
         }
 
@@ -60,9 +96,9 @@ namespace SmartPackager.ByteStack
         /// Записать длинну чего-либо(число)
         /// </summary>
         /// <param name="length">число</param>
-        public void WriteLength(int length)
+        public unsafe void WriteLength(int length)
         {
-            UnsafeArray.Set(Pos, length);
+            IOSet(Pos, length);
             Pos += sizeof(int);
         }
 
@@ -70,11 +106,11 @@ namespace SmartPackager.ByteStack
         /// Создаёт ссылку на объект
         /// </summary>
         /// <returns>вернёт true если данный объект упаковывается в первые и не null (иначе упаковывать не надо)</returns>
-        public bool MakeReference(object val)
+        public unsafe bool MakeReference(object val)
         {
             if (val == null)
             {
-                UnsafeArray.Set(Pos, RefPoint.NULL);
+                IOSet(Pos, RefPoint.NULL);
                 Pos += sizeof(long);
                 return false;
             }
@@ -82,13 +118,13 @@ namespace SmartPackager.ByteStack
             {
                 if (RefArray.Exists(val, out var point))
                 {
-                    UnsafeArray.Set(Pos, point.Point);
+                    IOSet(Pos, point.Point);
                     Pos += sizeof(long);
                     return false;
                 }
                 else
                 {
-                    UnsafeArray.Set(Pos, RefPoint.DATA);
+                    IOSet(Pos, RefPoint.DATA);
                     Pos += sizeof(long);
                     RefArray = RefArray.AddRef(RefArray, new RefPoint(Pos, val));
                     return true;

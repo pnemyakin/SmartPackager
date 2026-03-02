@@ -14,7 +14,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\SmartPackagerCollectionsGeneric\SmartPackagerCollectionsGeneric.csproj" />
     <ProjectReference Include="..\SmartPackager\SmartPackager.csproj" />
   </ItemGroup>
 

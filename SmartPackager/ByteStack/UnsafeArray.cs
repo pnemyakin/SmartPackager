@@ -30,23 +30,30 @@ namespace SmartPackager.ByteStack
         /// <exception cref="ArgumentOutOfRangeException">возникнет при выходи смещения и указанной длинны за границы массива </exception>
         public static void UseArray(byte[] array, int offset, UnsafeArrayAction action)
         {
-            lock (array)
+            int length = array.Length - offset;
+            if (length < 1)
+                throw new ArgumentOutOfRangeException("SmartPackager => incorrect data");
+            fixed (byte* p = array)
             {
-                int length = array.Length - offset;
-                if (length<1)
-                    throw new ArgumentOutOfRangeException("SmartPackager => incorrect data");
-                fixed (byte* p = array)
+                var uArray = new UnsafeArray
                 {
-                    var uArray = new UnsafeArray
-                    {
-                        Buffer = p + offset,
-                        Length = length,
-                        CanUse = true
-                    };
-                    action(ref uArray);
-                    uArray.CanUse = false;
-                }
+                    Buffer = p + offset,
+                    Length = length,
+                    CanUse = true
+                };
+                action(ref uArray);
+                uArray.CanUse = false;
             }
+        }
+
+        /// <summary>
+        /// Создаёт UnsafeArray из уже закреплённого указателя (для использования внутри fixed-блока).
+        /// CanUse = true; вызывающий код отвечает за то, чтобы не использовать структуру вне fixed-блока.
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        internal static UnsafeArray Create(byte* buffer, int length)
+        {
+            return new UnsafeArray { Buffer = buffer, Length = length, CanUse = true };
         }
 
         /// <summary>
@@ -100,12 +107,9 @@ namespace SmartPackager.ByteStack
             int len = sizeof(T) * array.Length;
             ThrowLength(offset + len);
 
-            lock (array)
+            fixed (void* arr_ptr = array)
             {
-                fixed (void* arr_ptr = array)
-                {
-                    System.Buffer.MemoryCopy(arr_ptr, Buffer + offset, len, len);
-                }
+                System.Buffer.MemoryCopy(arr_ptr, Buffer + offset, len, len);
             }
         }
 

@@ -20,9 +20,8 @@ namespace SmartPackager.Automatic
             var s2 = property.GetSetMethod(true);
 
             return
-                (g1 != null && g1.IsStatic) || (g2.IsStatic) &&
-                (s1 != null && s1.IsStatic) || (s2.IsStatic);
-
+                (g1 != null && g1.IsStatic) || (g2 != null && g2.IsStatic) ||
+                (s1 != null && s1.IsStatic) || (s2 != null && s2.IsStatic);
         }
 
         /// <summary>
@@ -47,7 +46,7 @@ namespace SmartPackager.Automatic
             var properties =
                 from property in typeof(TContainer).GetProperties(bindingFlags)
                 where property.CanWrite && property.CanRead
-                where (property.GetGetMethod(false)) == null
+                where (property.GetGetMethod(false)) != null
                 where property.GetCustomAttribute<NotPackAttribute>() == null
                 where !property.IsStatic()
                 select (MemberInfo)property;

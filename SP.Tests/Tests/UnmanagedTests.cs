@@ -1,4 +1,5 @@
 using SP.Tests.DataClasses;
+using SmartPackager;
 
 namespace SP.Tests.Tests;
 
@@ -128,5 +129,46 @@ public class UnmanagedTests
     {
         var p = Packager.Create<Vec3>();
         Assert.AreEqual(sizeof(float) * 3, p.CalcNeedSize(default));
+    }
+
+    // ── Thread-safety: параллельный вызов IsUnManaged не бросает исключений ───
+    // Регрессия: Dictionary<int,bool> (hash-key) → Dictionary<Type,bool> + lock
+
+    [TestMethod]
+    public void IsUnManaged_ConcurrentAccess_NoException()
+    {
+        var types = new Type[]
+        {
+            typeof(int), typeof(float), typeof(double), typeof(long),
+            typeof(byte), typeof(short), typeof(Vec2), typeof(Vec3),
+            typeof(IntPair), typeof(BigUnmanaged), typeof(TestEnum), typeof(bool),
+        };
+
+        Exception? caught = null;
+        var threads = Enumerable.Range(0, 8).Select(_ => new System.Threading.Thread(() =>
+        {
+            try
+            {
+                for (int i = 0; i < 500; i++)
+                    foreach (var t in types)
+                        t.IsUnManaged();
+            }
+            catch (Exception ex) { caught = ex; }
+        })).ToList();
+
+        threads.ForEach(t => t.Start());
+        threads.ForEach(t => t.Join());
+
+        Assert.IsNull(caught, $"Конкурентный доступ вызвал исключение: {caught}");
+    }
+
+    [TestMethod]
+    public void IsUnManaged_CacheConsistency()
+    {
+        // Вызываем дважды — результат должен быть идентичным (проверка кэша)
+        Assert.AreEqual(typeof(int).IsUnManaged(),       typeof(int).IsUnManaged());
+        Assert.AreEqual(typeof(string).IsUnManaged(),    typeof(string).IsUnManaged());
+        Assert.AreEqual(typeof(Vec3).IsUnManaged(),      typeof(Vec3).IsUnManaged());
+        Assert.AreEqual(typeof(SimpleClass).IsUnManaged(), typeof(SimpleClass).IsUnManaged());
     }
 }

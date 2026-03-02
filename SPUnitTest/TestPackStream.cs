@@ -44,17 +44,13 @@
 
         public void TestPack_Bag2025_0404()
         {
-
-            SmartPackager.Collections.Generic.Dll.Plug(false);
-
-
             var pack1 = SmartPackager.Packager.Create<Dictionary<string, int>>();
             var pack2 = SmartPackager.Packager.Create<Dictionary<string, int>>();
             var pack3 = SmartPackager.Packager.Create<int>();
 
             var pack = SmartPackager.Packager.Create<Dictionary<string, int>>();
-            Assert.AreEqual(pack.CalcNeedSize(null), 8);
-            Assert.IsTrue(pack.CalcNeedSize(new Dictionary<string, int>()) > 8);
+            Assert.AreEqual(pack.CalcNeedSize(null), sizeof(int));
+            Assert.AreEqual(pack.CalcNeedSize(new Dictionary<string, int>()), sizeof(int));
 
             pack.UnPack(pack.PackUP(null), 0, out var testD0);
             Assert.IsNull(testD0);
