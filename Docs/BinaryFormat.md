@@ -1,6 +1,17 @@
 # SmartPackager — Binary Format
 
-This document describes the on-wire layout produced and consumed by each built-in packer. All values are written in the native byte order of the host (little-endian on x86/x64). There is no file header, version marker, or type tag — the caller is responsible for knowing which types are in a given buffer and in what order.
+This document describes the on-wire layout produced and consumed by each built-in packer. All values are written in the native byte order of the host (little-endian on x86/x64).
+
+There are **two format modes**:
+
+- **Fast format** — no header, no metadata. The caller must know the exact type layout. Used by `PackUP` / `UnPack`.
+- **Compatible format** — self-describing with a header, StringTable, and TypeDefs before the payload. Used by `PackUP_Compatible` / `UnPack_Compatible`.
+
+---
+
+## Fast format (original)
+
+There is no file header, version marker, or type tag — the caller is responsible for knowing which types are in a given buffer and in what order.
 
 ---
 
@@ -244,3 +255,64 @@ There is no separate envelope around class fields. Each field or property is wri
 The packer for a class does not write any null marker for the class instance itself. Null class references are currently not supported by the automatic packer; pass a default-constructed instance if this matters. Nested types follow their own format recursively.
 
 `IsFixedSize = true` only if every discovered field has `IsFixedSize = true`.
+
+---
+
+## Compatible format
+
+Used by `PackUP_Compatible` / `UnPack_Compatible`. A self-describing envelope that wraps the fast-format payload with a header, StringTable, and TypeDefs.
+
+### Package layout
+
+```
+┌──────────────────────────────────────────────────┐
+│ HEADER (16 bytes)                                │
+│   [4] Signature: "SPMC" (0x434D5053)             │
+│   [4] Format version: 1                          │
+│   [4] Offset to StringTable                      │
+│   [4] Offset to Payload                          │
+├──────────────────────────────────────────────────┤
+│ STRING TABLE                                     │
+│   [4] String count                               │
+│   For each: [4] byte length [N] UTF-8 bytes      │
+├──────────────────────────────────────────────────┤
+│ TYPE DEFINITIONS                                 │
+│   [4] Type count                                 │
+│   For each type:                                 │
+│     [4] Name index (into StringTable)            │
+│     [4] Structure version (FNV-1a hash)          │
+│     [4] Field count                              │
+│     [1] IsReferenceType flag                     │
+│     [4] Payload offset (relative to payload start)│
+│     [4] Total size in bytes                      │
+│     For each field:                              │
+│       [4] Name index                             │
+│       [4] Type name index                        │
+│       [4] Packer class name index (-1 = default) │
+│       [4] Packer format version                  │
+│       [4] Byte offset in type                    │
+│       [4] Byte size                              │
+│       [1] Flags:                                 │
+│           bit0: IsFixedSize                      │
+│           bit1: IsValueType                      │
+│           bit2: IsNullable                       │
+│           bit3: IsCritical                       │
+├──────────────────────────────────────────────────┤
+│ PAYLOAD                                          │
+│   Same binary data as the fast format            │
+└──────────────────────────────────────────────────┘
+```
+
+### How payload offsets work
+
+Each `TypeDefinition` has a `PayloadOffset` — the byte offset from the start of the Payload section to the start of that type's data. For a reference type, bytes 0–7 are the RefPoint marker; actual field data starts at offset 8.
+
+Field `ByteOffset` values are relative to the start of their owning type's data. To read a specific field: `absoluteOffset = payloadOffset + typeDef.PayloadOffset + field.ByteOffset`.
+
+### StringTable
+
+All type names, field names, and packer class names are stored once in a deduplicated StringTable as UTF-8 strings. The format stores indices into this table, not hashes — making the package self-documenting and immune to hash collisions.
+
+### Structure version
+
+A 32-bit FNV-1a hash of `(fieldName + fieldTypeName)` for all fields in alphabetical order. The compatibility checker compares this hash: if it matches, the type is 100% compatible and the FastPath is used without reading the full TypeDef details.

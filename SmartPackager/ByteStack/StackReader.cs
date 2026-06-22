@@ -87,6 +87,16 @@ namespace SmartPackager.ByteStack
         }
 
         /// <summary>
+        /// Перемещает позицию чтения на указанное смещение (для режима совместимости).
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        internal void Seek(long position)
+        {
+            CheckState(StreamState.Default);
+            Pos = position;
+        }
+
+        /// <summary>
         /// Считать неуправляймый указатель на массив
         /// </summary>
         /// <param name="point"></param>

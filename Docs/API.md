@@ -4,6 +4,8 @@
 
 - [Packager (static)](#packager)
 - [Packager.M&lt;T1, ...&gt; (packer bundle)](#packagerm)
+- [Compatible mode API](#compatible-mode-api)
+- [Compatibility report types](#compatibility-report-types)
 - [IPackagerMethod&lt;T&gt;](#ipackagermethodt)
 - [IPackagerMethodGeneric](#ipackagermethodgeneric)
 - [StackWriter](#stackwriter)
@@ -95,6 +97,72 @@ int size = packer.CalcNeedSize(player);
 
 ---
 
+## Compatible mode API
+
+Compatible methods are on the same `M<T>` instances alongside the fast methods. All compatible types live in `SmartPackager.Compatible` namespace.
+
+### `PackUP_Compatible(T1 value) → byte[]`
+
+Packs the value with full metadata (header, StringTable, TypeDefs). The payload uses the same binary format as `PackUP`.
+
+```csharp
+byte[] bytes = packer.PackUP_Compatible(player);
+```
+
+### `PackUP_Compatible(Stream destination, long offset, T1 value)`
+
+Stream-backed version. Writes metadata + payload directly to the stream.
+
+### `UnPack_Compatible(byte[] source, int offset, out T1 result)`
+
+Reads metadata, checks compatibility, then unpacks using the best strategy. Throws `IncompatibleDataException` if the package is incompatible.
+
+```csharp
+packer.UnPack_Compatible(bytes, 0, out PlayerData restored);
+```
+
+### `UnPack_Compatible(Stream source, long offset, out T1 result)`
+
+Stream-backed compatible unpack.
+
+### `CheckCompatibility(byte[] source, int offset) → CompatibilityReport`
+
+Reads ONLY the metadata — does not touch the payload. Returns a report describing the compatibility status.
+
+```csharp
+var report = packer.CheckCompatibility(bytes);
+Console.WriteLine(report.Status); // Compatible / CompatibleWithWarnings / Incompatible
+```
+
+### `CheckCompatibility(Stream source, long offset) → CompatibilityReport`
+
+Stream-backed compatibility check.
+
+### CompatibilityReport
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `Status` | `CompatibilityStatus` | `Compatible`, `CompatibleWithWarnings`, `Incompatible` |
+| `CanUnpack` | `bool` | `true` unless `Incompatible` |
+| `Warnings` | `IReadOnlyList<FieldWarning>` | Non-critical warnings |
+| `Errors` | `IReadOnlyList<FieldWarning>` | Critical errors (only when Incompatible) |
+| `PayloadOffset` | `int` | Byte offset to the payload data |
+| `Schema` | `TypeDefinition[]` | Parsed metadata from the package |
+
+### CompatibilityStatus enum
+
+| Value | Meaning |
+|-------|---------|
+| `Compatible` | 100% match — FastPath used |
+| `CompatibleWithWarnings` | Partial match — FieldByField used |
+| `Incompatible` | Cannot unpack |
+
+### WarningReason enum
+
+`FieldAdded`, `FieldRemoved`, `TypeChanged`, `TypeIncompatible`, `PackerMismatch`, `TypeNotFound`, `CriticalFieldUnavailable`.
+
+---
+
 ## IPackagerMethod&lt;T&gt;
 
 The interface that every packer — built-in and custom — implements. Inherits from `IPackagerMethodGeneric`.
@@ -125,6 +193,7 @@ public interface IPackagerMethodGeneric
 {
     Type TargetType  { get; }
     bool IsFixedSize { get; }
+    int  FormatVersion => 0;  // optional: bump when internal format changes
 }
 ```
 
@@ -132,6 +201,7 @@ public interface IPackagerMethodGeneric
 |---|---|
 | `TargetType` | The type this packer handles |
 | `IsFixedSize` | `true` if every value of this type serializes to the same byte count |
+| `FormatVersion` | Version of the packer's binary format. Default 0. Increment when the format changes; used by compatible mode to detect packer mismatches. |
 
 ---
 
@@ -204,9 +274,7 @@ Adds `sizeof(int)` — the size of a length prefix.
 
 ## Attributes
 
-All attributes live in the `SmartPackager.Automatic` namespace.
-
-### `[NotPack]`
+### `[NotPack]` (SmartPackager.Automatic)
 
 Targets: field, property.
 
@@ -217,11 +285,11 @@ Excludes the decorated member from automatic pack/unpack. The member is complete
 public int RuntimeId;
 ```
 
-### `[SearchPrivateFields]`
+### `[SearchPrivateFields]` (SmartPackager.Automatic)
 
 Targets: class, struct.
 
-Instructs the automatic packer to include private and internal instance fields in addition to public ones. Does not affect properties; only fields are searched by this flag.
+Instructs the automatic packer to include private and internal instance fields in addition to public ones. Does not affect properties.
 
 ```csharp
 [SearchPrivateFields]
@@ -230,4 +298,61 @@ public class Credentials
     private byte[] _hash;
     public  string Username;
 }
+```
+
+### Compatible mode attributes (SmartPackager.Compatible)
+
+### `[FormerlyNamed("oldName")]`
+
+Targets: field, property. `AllowMultiple`.
+
+Maps an old field name to the current one. During compatible unpack, the library looks for the old name in the metadata.
+
+```csharp
+[FormerlyNamed("HP"), FormerlyNamed("HitPoints")]
+public float Health;
+```
+
+### `[TypeAlias("OldNamespace:OldType")]`
+
+Targets: class, struct. `AllowMultiple`.
+
+Maps an old type full name to the current type. Allows reading data packed under a previous type name.
+
+```csharp
+[TypeAlias("MyGame.OldNamespace.PlayerData")]
+public class PlayerData { }
+```
+
+### `[DefaultWhenMissing(value)]`
+
+Targets: field, property.
+
+Specifies a default value when the field is new (not present in the old data).
+
+```csharp
+[DefaultWhenMissing(100.0f)]
+public float Mana;
+```
+
+### `[CriticalForCompatibility]`
+
+Targets: field, property, class, struct.
+
+If this field/type cannot be deserialized, the entire package is marked Incompatible (not just a warning).
+
+```csharp
+[CriticalForCompatibility]
+public InventoryData Inventory;
+```
+
+### `[TypeConverter(typeof(MyConverter))]`
+
+Targets: field, property. `AllowMultiple`.
+
+Specifies a custom `ITypeConverter` to use when the field type changes between versions.
+
+```csharp
+[TypeConverter(typeof(DamageTypeConverter), FromType = typeof(int))]
+public DamageType Damage;
 ```

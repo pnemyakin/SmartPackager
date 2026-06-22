@@ -58,7 +58,7 @@ namespace SmartPackager
         /// <summary>
         /// Класс для упаковки / распаковки
         /// </summary>
-        public class M<<#= genericParams #>>
+        public partial class M<<#= genericParams #>>
         {
             <#= Ipms #>
 

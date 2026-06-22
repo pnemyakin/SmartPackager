@@ -150,6 +150,37 @@ The class is registered once by its open generic identity (`Namespace:TypeName`)
 
 ---
 
+## Custom packers and backward-compatible mode
+
+### FormatVersion
+
+If your custom packer changes its internal binary format between versions, override the `FormatVersion` property (default is 0):
+
+```csharp
+public class PackMyType : IPackagerMethod<MyType>
+{
+    public Type TargetType  => typeof(MyType);
+    public bool IsFixedSize => false;
+    public int  FormatVersion => 2;   // was 1, format changed — bump it
+
+    // ...
+}
+```
+
+When the compatible mode reader encounters a field packed with `PackMyType`, it stores the `FormatVersion` in the metadata. On read-back, if the current `PackMyType.FormatVersion` differs from the stored version:
+
+- The field is marked with `PackerMismatch` warning
+- If the field has `[CriticalForCompatibility]`, the package becomes `Incompatible`
+- Otherwise, the field is skipped (set to `default`)
+
+If your custom packer's format never changes, you don't need to set `FormatVersion` — the default `0` means "version not tracked".
+
+### Packer class name in metadata
+
+When a field is packed by a custom (non-auto-generated) packer, the packer's full class name is recorded in the TypeDefs. On read-back, the compatibility checker verifies that the exact same packer class is still available and its `FormatVersion` matches. This prevents silent corruption when a custom packer is replaced or modified.
+
+---
+
 ## StackMeter helpers
 
 `StackMeter` has two primary methods:

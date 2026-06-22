@@ -4,7 +4,9 @@ SmartPackager is a binary serialization library for .NET. It packs objects, stru
 
 Targets **netstandard2.1**, compatible with .NET 5 through 9 and Unity 2021+.
 
-Detailed docs: [API reference](Docs/API.md) | [Binary format](Docs/BinaryFormat.md) | [Custom packers](Docs/CustomPackers.md) | [Original Word document](Docs/SmartPackager.docx)
+**New: [backward-compatible mode](Docs/CompatibleMode.md)** — self-describing binary packages that survive schema evolution. Ideal for save games, configuration snapshots, and long-lived persisted data. The fast path is untouched.
+
+Detailed docs: [API reference](Docs/API.md) | [Binary format](Docs/BinaryFormat.md) | [Custom packers](Docs/CustomPackers.md) | [Compatible mode](Docs/CompatibleMode.md) | [Original Word document](Docs/SmartPackager.docx)
 
 ---
 
@@ -178,6 +180,36 @@ See [Docs/CustomPackers.md](Docs/CustomPackers.md) for the full guide, including
 
 ---
 
+## Backward-compatible mode
+
+Packages include metadata (type names, field names, byte offsets) alongside the binary data. At read time, the library compares the stored schema with the current type and auto-selects the best strategy:
+
+- **100% match** → same fast path as `PackUP`/`UnPack`
+- **Partial match** — fields added/removed/renamed → adaptive field-by-field reading
+- **Critical mismatch** → `IncompatibleDataException`
+
+```csharp
+using SmartPackager.Compatible;
+
+var packer = Packager.Create<PlayerData>();
+
+// Pack with metadata
+byte[] bytes = packer.PackUP_Compatible(player);
+
+// Check compatibility BEFORE unpacking (~3 us, does not read payload)
+var report = packer.CheckCompatibility(bytes);
+Console.WriteLine(report.Status);  // Compatible / CompatibleWithWarnings / Incompatible
+
+// Unpack (auto-strategy)
+packer.UnPack_Compatible(bytes, 0, out PlayerData restored);
+```
+
+Migration attributes: `[FormerlyNamed]`, `[TypeAlias]`, `[DefaultWhenMissing]`, `[CriticalForCompatibility]`, `[TypeConverter]`.
+
+See [Docs/CompatibleMode.md](Docs/CompatibleMode.md) for the full guide.
+
+---
+
 ## Performance
 
 Benchmarks run on .NET 9.0, Intel Xeon w5-2455X, BenchmarkDotNet 0.14.0, Release build.
@@ -198,6 +230,15 @@ Benchmarks run on .NET 9.0, Intel Xeon w5-2455X, BenchmarkDotNet 0.14.0, Release
 | Roundtrip `int` (pack + unpack) | 11.0 ns | 32 B |
 | Pack `int`, pre-allocated buffer | **2.26 ns** | **—** |
 | Unpack `int`, pre-allocated buffer | **3.01 ns** | **—** |
+
+**Compatible mode** (metadata overhead, one-time per package):
+
+| Operation | Mean | Allocated |
+|---|---:|---:|
+| Pack `int` + metadata | 1,679 ns | 3 346 B |
+| Unpack `int` + metadata check | 746 ns | 576 B |
+| Pack `int[1000]` + metadata | 1,585 ns | 12 848 B |
+| Unpack `PlayerData` compatible (100% match, FastPath) | 3,930 ns | 3 820 B |
 | Pack `PlayerData`, pre-allocated buffer | 169 ns | 584 B |
 | Unpack `PlayerData`, pre-allocated buffer | 217 ns | 1 136 B |
 
