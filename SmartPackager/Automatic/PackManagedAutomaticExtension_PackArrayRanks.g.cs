@@ -1,4 +1,5 @@
 ﻿
+#pragma warning disable CS8500
 
 using System;
 using System.Collections.Generic;

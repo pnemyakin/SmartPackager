@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Reflection;
 
 namespace SmartPackager
 {
@@ -50,10 +51,15 @@ namespace SmartPackager
                         }
                     }
                 }
-                catch
+                catch (ReflectionTypeLoadException ex)
                 {
-                    Console.WriteLine("SmartPackager -> Fail load Assembly -> " + Assemblies[i].Location);
-                    Debug.WriteLine("SmartPackager -> Fail load Assembly -> " + Assemblies[i].Location);
+                    Console.WriteLine($"SmartPackager -> Fail load Assembly -> {Assemblies[i].Location}");
+                    Debug.WriteLine($"SmartPackager -> Fail load Assembly -> {Assemblies[i].Location}");
+                    foreach (var loaderEx in ex.LoaderExceptions)
+                    {
+                        if (loaderEx != null)
+                            Debug.WriteLine($"  -> {loaderEx.Message}");
+                    }
                 }
 
             }

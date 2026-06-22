@@ -9,6 +9,7 @@
 <#
     const int Count = 10;
 #>
+#pragma warning disable CS8500
 
 using System;
 using System.Collections.Generic;

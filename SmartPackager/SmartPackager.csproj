@@ -4,6 +4,7 @@
     <OutputType>Library</OutputType>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
 	<LangVersion>latest</LangVersion>
+	<PlatformTarget>x64</PlatformTarget>
 	
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
@@ -26,8 +27,8 @@
       <DependentUpon>PackManagedAutomaticExtension_PackArrayRanks.tt</DependentUpon>
     </Compile>
     <Compile Update="Packager.g.cs">
-      <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
       <DependentUpon>Packager.tt</DependentUpon>
     </Compile>
   </ItemGroup>
@@ -47,5 +48,12 @@
       <Generator>TextTemplatingFileGenerator</Generator>
       <LastGenOutput>PackManagedAutomaticExtension_PackArrayRanks.g.cs</LastGenOutput>
     </None>
+    <None Update="Packager.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <LastGenOutput>Packager.g.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Service Include="{508349b6-6b84-4df5-91f0-309beebad82d}" />
   </ItemGroup>
 </Project>

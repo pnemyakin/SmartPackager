@@ -1,15 +1,13 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace SmartPackager.ByteStack
 {
 
     /// <summary>
-    /// Хранит в себе массив ссылок на объекты
+    /// Хранит в себе массив ссылок на объекты.
+    /// Используется линейный поиск O(n) — для типичных графов (1-10 ссылок)
+    /// это быстрее хеш-таблицы за счёт отсутствия аллокаций и хеширования.
     /// </summary>
     internal struct RefArray
     {
@@ -24,7 +22,7 @@ namespace SmartPackager.ByteStack
             return array;
         }
 
-        public bool Exists(object val,out RefPoint point)
+        public bool Exists(object val, out RefPoint point)
         {
             if (List == null)
             {
@@ -32,7 +30,7 @@ namespace SmartPackager.ByteStack
                 return false;
             }
 
-            for(int i = 0; i < List.Count; i++)
+            for (int i = 0; i < List.Count; i++)
             {
                 if (List[i].Data == val)
                 {
@@ -49,7 +47,7 @@ namespace SmartPackager.ByteStack
         {
             if (List == null)
                 return null;
-            for(int i = 0; i < List.Count; i++)
+            for (int i = 0; i < List.Count; i++)
             {
                 if (List[i].Point == pos)
                 {
