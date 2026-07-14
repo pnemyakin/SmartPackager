@@ -55,7 +55,8 @@ namespace SmartPackager.BasicPackMethods
                 destination = null;
                 return;
             }
-            destination = new Dictionary<TKey, TValue>(count);
+            reader.ValidateCount(count);
+            destination = new Dictionary<TKey, TValue>(CollectionSafety.SafeCapacity(count));
             for (int i = 0; i < count; i++)
             {
                 Key.UnPack(ref reader, out TKey k);

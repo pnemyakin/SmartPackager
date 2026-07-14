@@ -46,6 +46,7 @@ namespace SmartPackager.BasicPackMethods
         {
             int count = reader.ReadLength();
             if (count < 0) { destination = null; return; }
+            reader.ValidateCount(count);
             destination = new SortedDictionary<TKey, TValue>();
             for (int i = 0; i < count; i++)
             {

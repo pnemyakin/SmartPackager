@@ -36,7 +36,8 @@ namespace SmartPackager.BasicPackMethods
         {
             int count = reader.ReadLength();
             if (count < 0) { destination = null; return; }
-            destination = new Queue<T>(count);
+            reader.ValidateCount(count);
+            destination = new Queue<T>(CollectionSafety.SafeCapacity(count));
             for (int i = 0; i < count; i++)
             {
                 Elem.UnPack(ref reader, out T item);
@@ -76,15 +77,20 @@ namespace SmartPackager.BasicPackMethods
         {
             int count = reader.ReadLength();
             if (count < 0) { destination = null; return; }
+            reader.ValidateCount(count);
 
             // Читаем top→bottom, пушим в обратном порядке (bottom сначала),
-            // чтобы оригинальный top оказался сверху
-            T[] temp = new T[count];
+            // чтобы оригинальный top оказался сверху.
+            // Список растёт по мере чтения — не доверяем count из буфера для предаллокации.
+            var temp = new List<T>(CollectionSafety.SafeCapacity(count));
             for (int i = 0; i < count; i++)
-                Elem.UnPack(ref reader, out temp[i]);
+            {
+                Elem.UnPack(ref reader, out T item);
+                temp.Add(item);
+            }
 
-            destination = new Stack<T>(count);
-            for (int i = count - 1; i >= 0; i--)
+            destination = new Stack<T>(CollectionSafety.SafeCapacity(count));
+            for (int i = temp.Count - 1; i >= 0; i--)
                 destination.Push(temp[i]);
         }
     }

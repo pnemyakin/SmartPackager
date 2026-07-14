@@ -47,7 +47,8 @@ namespace SmartPackager.BasicPackMethods
                 destination = null;
                 return;
             }
-            destination = new List<T>(count);
+            reader.ValidateCount(count);
+            destination = new List<T>(CollectionSafety.SafeCapacity(count));
             for (int i = 0; i < count; i++)
             {
                 Elem.UnPack(ref reader, out T item);

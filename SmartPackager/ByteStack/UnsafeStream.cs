@@ -12,6 +12,9 @@ namespace SmartPackager.ByteStack
     {
         private System.IO.Stream Buffer;
         private long BaseOffset;
+
+        /// <inheritdoc/>
+        public long TotalLength => Buffer.Length;
         
         public UnsafeStream(System.IO.Stream Stream, long offset)
         {
@@ -102,14 +105,20 @@ namespace SmartPackager.ByteStack
             {
                 size = sizeof(T);
             }
+            if (count < 0)
+                throw new ArgumentOutOfRangeException(nameof(count), "SmartPackager => negative element count");
             offset += BaseOffset;
-            int len = size * count;
+            // long-арифметика против переполнения; проверяем, что запрошенные данные реально
+            // помещаются в поток, прежде чем аллоцировать буфер под недоверенный count (защита от OOM).
+            long len = (long)size * count;
+            if (offset + len > Buffer.Length)
+                throw new ArgumentOutOfRangeException(nameof(count), "SmartPackager => requested data exceeds stream length");
 
             T[] array = new T[count];
             byte[] buffer = new byte[len];
 
             Buffer.Position = offset;
-           Buffer.Read(buffer, 0, len);
+           Buffer.Read(buffer, 0, (int)len);
 
             unsafe
             {

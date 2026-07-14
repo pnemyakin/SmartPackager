@@ -87,6 +87,26 @@ namespace SmartPackager.ByteStack
         }
 
         /// <summary>
+        /// Количество непрочитанных байт в буфере (для валидации счётчиков из недоверенных данных).
+        /// </summary>
+        private long Remaining => (_isStream ? _stream.TotalLength : _array.TotalLength) - Pos;
+
+        /// <summary>
+        /// Проверяет, что счётчик элементов, прочитанный из недоверенного буфера,
+        /// физически может уместиться в оставшихся данных. Каждый элемент занимает
+        /// минимум 1 байт, поэтому счётчик не может превышать число оставшихся байт.
+        /// Отсекает раздутые длины (защита от OOM/DoS) без ложных срабатываний на валидных данных.
+        /// </summary>
+        /// <param name="count">заявленное число элементов</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void ValidateCount(int count)
+        {
+            if (count < 0 || count > Remaining)
+                throw new ArgumentOutOfRangeException(nameof(count),
+                    $"SmartPackager => declared element count ({count}) exceeds remaining buffer ({Remaining} bytes)");
+        }
+
+        /// <summary>
         /// Перемещает позицию чтения на указанное смещение (для режима совместимости).
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
