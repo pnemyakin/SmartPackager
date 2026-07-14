@@ -37,7 +37,8 @@ namespace SmartPackager.BasicPackMethods
         {
             int count = reader.ReadLength();
             if (count < 0) { destination = null; return; }
-            destination = new HashSet<T>(count);
+            reader.ValidateCount(count);
+            destination = new HashSet<T>(CollectionSafety.SafeCapacity(count));
             for (int i = 0; i < count; i++)
             {
                 Elem.UnPack(ref reader, out T item);
@@ -78,6 +79,7 @@ namespace SmartPackager.BasicPackMethods
         {
             int count = reader.ReadLength();
             if (count < 0) { destination = null; return; }
+            reader.ValidateCount(count);
             destination = new SortedSet<T>();
             for (int i = 0; i < count; i++)
             {

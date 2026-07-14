@@ -8,6 +8,12 @@ namespace SmartPackager.ByteStack
     internal unsafe interface IUnsafeIO
     {
         /// <summary>
+        /// Полный размер доступного буфера/потока в байтах.
+        /// Используется для валидации счётчиков элементов, прочитанных из недоверенных данных.
+        /// </summary>
+        public long TotalLength { get; }
+
+        /// <summary>
         /// Извлекает неуправляймый тип из буфера
         /// </summary>
         /// <typeparam name="T">неуправляймый тип</typeparam>

@@ -21,6 +21,9 @@ namespace SmartPackager.ByteStack
         private int Length;
         private bool CanUse;
 
+        /// <inheritdoc/>
+        public long TotalLength => Length;
+
         /// <summary>
         /// Запускает делегат и передаёт туда UnsafeArray (его можно использовать только до окончания работы данного делегата)
         /// </summary>
@@ -117,7 +120,11 @@ namespace SmartPackager.ByteStack
         public T[] Get<T>(long offset, int size) where T : unmanaged
         {
             ThrowUse();
-            int len = sizeof(T) * size;
+            if (size < 0)
+                throw new ArgumentOutOfRangeException(nameof(size), "SmartPackager => negative element count");
+            // long-арифметика: sizeof(T)*size не переполняется, поэтому проверка границ ниже
+            // корректно отсекает раздутый счётчик из недоверенного буфера (иначе — OOB чтение).
+            long len = (long)sizeof(T) * size;
             ThrowLength(offset + len);
 
             T[] array = new T[size];

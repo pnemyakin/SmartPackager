@@ -86,6 +86,7 @@ namespace SmartPackager.Automatic
                         destination = null;
                         reader.AttachReference(destination);
                         int arrLen = reader.ReadLength();
+                        reader.ValidateCount(arrLen); // не доверяем длине из буфера до аллокации
                         destination = new TElement[arrLen];
                         unPack(ref reader, ref destination);
                     }
@@ -106,6 +107,7 @@ namespace SmartPackager.Automatic
                         destination = null;
                         reader.AttachReference(destination);
                         int arrLen = reader.ReadLength();
+                        reader.ValidateCount(arrLen); // не доверяем длине из буфера до аллокации
                         destination = new TElement[arrLen];
                         unPack(ref reader, ref destination);
                     }
