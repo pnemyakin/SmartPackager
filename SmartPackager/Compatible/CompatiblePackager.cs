@@ -8,10 +8,15 @@ using SmartPackager.ByteStack;
 
 namespace SmartPackager.Compatible
 {
+    /// <summary>
+    /// Упаковка/распаковка с метаданными для обратной совместимости.
+    /// Позволяет читать данные даже при изменении структуры типов.
+    /// </summary>
     public static class CompatiblePackager
     {
         #region PackUP_Compatible
 
+        /// <summary>Упаковывает данные в массив байт с метаданными схемы.</summary>
         public static unsafe byte[] PackUP_Compatible<T>(IPackagerMethod<T> packer, T value)
         {
             var schema = BuildSchemaRecursive(packer, value);
@@ -30,6 +35,7 @@ namespace SmartPackager.Compatible
             return buffer;
         }
 
+        /// <summary>Упаковывает данные в поток с метаданными схемы.</summary>
         public static void PackUP_Compatible<T>(IPackagerMethod<T> packer, Stream destination, long offset, T value)
         {
             var schema = BuildSchemaRecursive(packer, value);
@@ -47,6 +53,7 @@ namespace SmartPackager.Compatible
 
         #region UnPack_Compatible
 
+        /// <summary>Распаковывает данные из массива байт (с авто-стратегией совместимости).</summary>
         public static unsafe void UnPack_Compatible<T>(IPackagerMethod<T> packer, byte[] source, int offset, out T result)
         {
             var readResult = CompatibleSchemaReader.Read(source, offset);
@@ -72,6 +79,7 @@ namespace SmartPackager.Compatible
             }
         }
 
+        /// <summary>Распаковывает данные из потока (с авто-стратегией совместимости).</summary>
         public static void UnPack_Compatible<T>(IPackagerMethod<T> packer, Stream source, long offset, out T result)
         {
             var readResult = CompatibleSchemaReader.Read(source, offset);
@@ -103,12 +111,14 @@ namespace SmartPackager.Compatible
 
         #region CheckCompatibility
 
+        /// <summary>Проверяет совместимость пакета из массива байт без полной распаковки.</summary>
         public static CompatibilityReport CheckCompatibility<T>(byte[] source, int offset)
         {
             var readResult = CompatibleSchemaReader.Read(source, offset);
             return CompatibilityChecker.Check(readResult.Schema, typeof(T));
         }
 
+        /// <summary>Проверяет совместимость пакета из потока без полной распаковки.</summary>
         public static CompatibilityReport CheckCompatibility<T>(Stream source, long offset)
         {
             var readResult = CompatibleSchemaReader.Read(source, offset);
@@ -532,9 +542,12 @@ namespace SmartPackager.Compatible
         #endregion
     }
 
+    /// <summary>Исключение при невозможности распаковать данные из-за несовместимости схемы.</summary>
     public class IncompatibleDataException : Exception
     {
+        /// <summary>Отчёт о несовместимости.</summary>
         public CompatibilityReport Report { get; }
+        /// <summary>Создаёт исключение на основе отчёта о совместимости.</summary>
         public IncompatibleDataException(CompatibilityReport report)
             : base(FormatMessage(report)) { Report = report; }
 

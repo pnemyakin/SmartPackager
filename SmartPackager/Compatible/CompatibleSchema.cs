@@ -37,6 +37,7 @@ namespace SmartPackager.Compatible
         /// <summary>Поле помечено как критическое для совместимости.</summary>
         public bool IsCritical { get; }
 
+        /// <summary>Создаёт описание поля в метаданных пакета.</summary>
         public FieldDefinition(
             string name,
             string typeName,
@@ -85,6 +86,7 @@ namespace SmartPackager.Compatible
         /// <summary>Тип является ссылочным (class) или значимым (struct).</summary>
         public bool IsReferenceType { get; }
 
+        /// <summary>Создаёт описание типа в метаданных пакета.</summary>
         public TypeDefinition(
             string typeName,
             int structureVersion,

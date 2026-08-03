@@ -5,7 +5,7 @@
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
 	<LangVersion>latest</LangVersion>
 	<PlatformTarget>x64</PlatformTarget>
-	
+	<Nullable>annotations</Nullable>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DefineConstants>TRACE;DEBUG</DefineConstants>
@@ -31,11 +31,20 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>Packager.tt</DependentUpon>
     </Compile>
+    <Compile Update="Packager.Compatible.g.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Packager.Compatible.tt</DependentUpon>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
     <None Include="Packager.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
       <LastGenOutput>Packager.g.cs</LastGenOutput>
+    </None>
+    <None Include="Packager.Compatible.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <LastGenOutput>Packager.Compatible.g.cs</LastGenOutput>
     </None>
   </ItemGroup>
   <ItemGroup>
@@ -51,6 +60,10 @@
     <None Update="Packager.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
       <LastGenOutput>Packager.g.cs</LastGenOutput>
+    </None>
+    <None Update="Packager.Compatible.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <LastGenOutput>Packager.Compatible.g.cs</LastGenOutput>
     </None>
   </ItemGroup>
   <ItemGroup>

@@ -51,11 +51,16 @@ namespace SmartPackager.Compatible
     /// </summary>
     public sealed class FieldWarning
     {
+        /// <summary>Имя поля.</summary>
         public string FieldName { get; }
+        /// <summary>Имя типа, которому принадлежит поле.</summary>
         public string TypeName { get; }
+        /// <summary>Причина предупреждения/ошибки.</summary>
         public WarningReason Reason { get; }
+        /// <summary>Текстовое описание проблемы.</summary>
         public string Description { get; }
 
+        /// <summary>Создаёт запись о предупреждении/ошибке совместимости.</summary>
         public FieldWarning(string fieldName, string typeName, WarningReason reason, string description)
         {
             FieldName = fieldName;
@@ -64,6 +69,7 @@ namespace SmartPackager.Compatible
             Description = description;
         }
 
+        /// <summary>Строковое представление предупреждения.</summary>
         public override string ToString() => $"[{Reason}] {TypeName}.{FieldName}: {Description}";
     }
 
@@ -72,6 +78,7 @@ namespace SmartPackager.Compatible
     /// </summary>
     public sealed class CompatibilityReport
     {
+        /// <summary>Общий статус совместимости.</summary>
         public CompatibilityStatus Status { get; }
 
         /// <summary>True для Compatible и CompatibleWithWarnings.</summary>
@@ -89,6 +96,7 @@ namespace SmartPackager.Compatible
         /// <summary>Метаданные из пакета (могут быть использованы для ручной распаковки).</summary>
         public TypeDefinition[] Schema { get; }
 
+        /// <summary>Создаёт отчёт о совместимости.</summary>
         public CompatibilityReport(
             CompatibilityStatus status,
             IReadOnlyList<FieldWarning> warnings,
