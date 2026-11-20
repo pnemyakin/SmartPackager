@@ -83,7 +83,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, <#= TArg #>)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -106,14 +106,16 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, <#= TOutArg #>)
+            public void UnPack(byte[] source, int offset, <#= TOutArg #>)
+                => UnPack(source.AsSpan(offset), <#= string.Join(", ", Enumerable.Range(1, i).Select(n => "out t" + n)) #>);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, <#= TOutArg #>)
             {
                 <#= TSetDefault #>
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     <#= UnPackUp #>
                 }
                 <#= TSet #>

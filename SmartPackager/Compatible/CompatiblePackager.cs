@@ -100,9 +100,11 @@ namespace SmartPackager.Compatible
                 var rootTd = FindRootTypeDef(readResult.Schema, typeof(T))
                     ?? throw new InvalidOperationException("Root type not found in schema");
                 int payloadSize = rootTd.TotalSize;
+                if (payloadSize < 0 || payloadSize > source.Length - absPayloadOffset)
+                    throw new FormatException("Invalid compatible payload length");
                 byte[] payloadBuf = new byte[payloadSize];
                 source.Position = absPayloadOffset;
-                source.Read(payloadBuf, 0, payloadSize);
+                CompatibleSchemaReader.ReadExactly(source, payloadBuf);
                 result = UnPackFieldByField<T>(payloadBuf, 0, readResult.Schema);
             }
         }

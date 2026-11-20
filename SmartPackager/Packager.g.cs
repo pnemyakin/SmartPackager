@@ -941,7 +941,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -964,14 +964,16 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1)
+            public void UnPack(byte[] source, int offset, out T1 t1)
+                => UnPack(source.AsSpan(offset), out t1);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1)
             {
                 T1 t1_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                 }
                 t1 = t1_;
@@ -1029,7 +1031,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -1054,15 +1056,17 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2)
+                => UnPack(source.AsSpan(offset), out t1, out t2);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                 }
@@ -1130,7 +1134,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -1157,16 +1161,18 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
                 T3 t3_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -1244,7 +1250,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -1273,17 +1279,19 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
                 T3 t3_ = default;
                 T4 t4_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -1371,7 +1379,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -1402,18 +1410,20 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
                 T3 t3_ = default;
                 T4 t4_ = default;
                 T5 t5_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -1511,7 +1521,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -1544,7 +1554,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -1552,11 +1566,9 @@ namespace SmartPackager
                 T4 t4_ = default;
                 T5 t5_ = default;
                 T6 t6_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -1664,7 +1676,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -1699,7 +1711,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -1708,11 +1724,9 @@ namespace SmartPackager
                 T5 t5_ = default;
                 T6 t6_ = default;
                 T7 t7_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -1830,7 +1844,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -1867,7 +1881,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -1877,11 +1895,9 @@ namespace SmartPackager
                 T6 t6_ = default;
                 T7 t7_ = default;
                 T8 t8_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -2009,7 +2025,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -2048,7 +2064,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -2059,11 +2079,9 @@ namespace SmartPackager
                 T7 t7_ = default;
                 T8 t8_ = default;
                 T9 t9_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -2201,7 +2219,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -2242,7 +2260,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -2254,11 +2276,9 @@ namespace SmartPackager
                 T8 t8_ = default;
                 T9 t9_ = default;
                 T10 t10_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -2406,7 +2426,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -2449,7 +2469,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -2462,11 +2486,9 @@ namespace SmartPackager
                 T9 t9_ = default;
                 T10 t10_ = default;
                 T11 t11_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -2624,7 +2646,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -2669,7 +2691,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -2683,11 +2709,9 @@ namespace SmartPackager
                 T10 t10_ = default;
                 T11 t11_ = default;
                 T12 t12_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -2855,7 +2879,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -2902,7 +2926,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -2917,11 +2945,9 @@ namespace SmartPackager
                 T11 t11_ = default;
                 T12 t12_ = default;
                 T13 t13_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -3099,7 +3125,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -3148,7 +3174,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -3164,11 +3194,9 @@ namespace SmartPackager
                 T12 t12_ = default;
                 T13 t13_ = default;
                 T14 t14_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -3356,7 +3384,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -3407,7 +3435,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -3424,11 +3456,9 @@ namespace SmartPackager
                 T13 t13_ = default;
                 T14 t14_ = default;
                 T15 t15_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -3626,7 +3656,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -3679,7 +3709,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -3697,11 +3731,9 @@ namespace SmartPackager
                 T14 t14_ = default;
                 T15 t15_ = default;
                 T16 t16_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -3909,7 +3941,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -3964,7 +3996,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -3983,11 +4019,9 @@ namespace SmartPackager
                 T15 t15_ = default;
                 T16 t16_ = default;
                 T17 t17_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -4205,7 +4239,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -4262,7 +4296,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -4282,11 +4320,9 @@ namespace SmartPackager
                 T16 t16_ = default;
                 T17 t17_ = default;
                 T18 t18_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -4514,7 +4550,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -4573,7 +4609,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -4594,11 +4634,9 @@ namespace SmartPackager
                 T17 t17_ = default;
                 T18 t18_ = default;
                 T19 t19_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -4836,7 +4874,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -4897,7 +4935,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -4919,11 +4961,9 @@ namespace SmartPackager
                 T18 t18_ = default;
                 T19 t19_ = default;
                 T20 t20_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -5171,7 +5211,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -5234,7 +5274,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -5257,11 +5301,9 @@ namespace SmartPackager
                 T19 t19_ = default;
                 T20 t20_ = default;
                 T21 t21_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -5519,7 +5561,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -5584,7 +5626,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -5608,11 +5654,9 @@ namespace SmartPackager
                 T20 t20_ = default;
                 T21 t21_ = default;
                 T22 t22_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -5880,7 +5924,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -5947,7 +5991,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -5972,11 +6020,9 @@ namespace SmartPackager
                 T21 t21_ = default;
                 T22 t22_ = default;
                 T23 t23_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -6254,7 +6300,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -6323,7 +6369,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -6349,11 +6399,9 @@ namespace SmartPackager
                 T22 t22_ = default;
                 T23 t23_ = default;
                 T24 t24_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -6641,7 +6689,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -6712,7 +6760,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -6739,11 +6791,9 @@ namespace SmartPackager
                 T23 t23_ = default;
                 T24 t24_ = default;
                 T25 t25_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -7041,7 +7091,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -7114,7 +7164,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -7142,11 +7196,9 @@ namespace SmartPackager
                 T24 t24_ = default;
                 T25 t25_ = default;
                 T26 t26_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -7454,7 +7506,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -7529,7 +7581,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -7558,11 +7614,9 @@ namespace SmartPackager
                 T25 t25_ = default;
                 T26 t26_ = default;
                 T27 t27_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -7880,7 +7934,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -7957,7 +8011,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -7987,11 +8045,9 @@ namespace SmartPackager
                 T26 t26_ = default;
                 T27 t27_ = default;
                 T28 t28_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -8319,7 +8375,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -8398,7 +8454,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -8429,11 +8489,9 @@ namespace SmartPackager
                 T27 t27_ = default;
                 T28 t28_ = default;
                 T29 t29_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -8771,7 +8829,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -8852,7 +8910,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -8884,11 +8946,9 @@ namespace SmartPackager
                 T28 t28_ = default;
                 T29 t29_ = default;
                 T30 t30_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -9236,7 +9296,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -9319,7 +9379,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -9352,11 +9416,9 @@ namespace SmartPackager
                 T29 t29_ = default;
                 T30 t30_ = default;
                 T31 t31_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -9714,7 +9776,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -9799,7 +9861,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -9833,11 +9899,9 @@ namespace SmartPackager
                 T30 t30_ = default;
                 T31 t31_ = default;
                 T32 t32_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -10205,7 +10269,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -10292,7 +10356,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -10327,11 +10395,9 @@ namespace SmartPackager
                 T31 t31_ = default;
                 T32 t32_ = default;
                 T33 t33_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -10709,7 +10775,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -10798,7 +10864,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -10834,11 +10904,9 @@ namespace SmartPackager
                 T32 t32_ = default;
                 T33 t33_ = default;
                 T34 t34_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -11226,7 +11294,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -11317,7 +11385,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -11354,11 +11426,9 @@ namespace SmartPackager
                 T33 t33_ = default;
                 T34 t34_ = default;
                 T35 t35_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -11756,7 +11826,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -11849,7 +11919,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -11887,11 +11961,9 @@ namespace SmartPackager
                 T34 t34_ = default;
                 T35 t35_ = default;
                 T36 t36_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -12299,7 +12371,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -12394,7 +12466,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -12433,11 +12509,9 @@ namespace SmartPackager
                 T35 t35_ = default;
                 T36 t36_ = default;
                 T37 t37_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -12855,7 +12929,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -12952,7 +13026,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -12992,11 +13070,9 @@ namespace SmartPackager
                 T36 t36_ = default;
                 T37 t37_ = default;
                 T38 t38_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -13424,7 +13500,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -13523,7 +13599,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -13564,11 +13644,9 @@ namespace SmartPackager
                 T37 t37_ = default;
                 T38 t38_ = default;
                 T39 t39_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -14006,7 +14084,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -14107,7 +14185,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -14149,11 +14231,9 @@ namespace SmartPackager
                 T38 t38_ = default;
                 T39 t39_ = default;
                 T40 t40_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -14601,7 +14681,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -14704,7 +14784,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -14747,11 +14831,9 @@ namespace SmartPackager
                 T39 t39_ = default;
                 T40 t40_ = default;
                 T41 t41_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -15209,7 +15291,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -15314,7 +15396,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -15358,11 +15444,9 @@ namespace SmartPackager
                 T40 t40_ = default;
                 T41 t41_ = default;
                 T42 t42_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -15830,7 +15914,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -15937,7 +16021,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -15982,11 +16070,9 @@ namespace SmartPackager
                 T41 t41_ = default;
                 T42 t42_ = default;
                 T43 t43_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -16464,7 +16550,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -16573,7 +16659,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -16619,11 +16709,9 @@ namespace SmartPackager
                 T42 t42_ = default;
                 T43 t43_ = default;
                 T44 t44_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -17111,7 +17199,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -17222,7 +17310,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -17269,11 +17361,9 @@ namespace SmartPackager
                 T43 t43_ = default;
                 T44 t44_ = default;
                 T45 t45_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -17771,7 +17861,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -17884,7 +17974,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -17932,11 +18026,9 @@ namespace SmartPackager
                 T44 t44_ = default;
                 T45 t45_ = default;
                 T46 t46_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -18444,7 +18536,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -18559,7 +18651,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -18608,11 +18704,9 @@ namespace SmartPackager
                 T45 t45_ = default;
                 T46 t46_ = default;
                 T47 t47_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -19130,7 +19224,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -19247,7 +19341,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -19297,11 +19395,9 @@ namespace SmartPackager
                 T46 t46_ = default;
                 T47 t47_ = default;
                 T48 t48_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -19829,7 +19925,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -19948,7 +20044,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -19999,11 +20099,9 @@ namespace SmartPackager
                 T47 t47_ = default;
                 T48 t48_ = default;
                 T49 t49_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -20541,7 +20639,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -20662,7 +20760,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -20714,11 +20816,9 @@ namespace SmartPackager
                 T48 t48_ = default;
                 T49 t49_ = default;
                 T50 t50_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -21266,7 +21366,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -21389,7 +21489,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -21442,11 +21546,9 @@ namespace SmartPackager
                 T49 t49_ = default;
                 T50 t50_ = default;
                 T51 t51_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -22004,7 +22106,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -22129,7 +22231,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -22183,11 +22289,9 @@ namespace SmartPackager
                 T50 t50_ = default;
                 T51 t51_ = default;
                 T52 t52_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -22755,7 +22859,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -22882,7 +22986,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -22937,11 +23045,9 @@ namespace SmartPackager
                 T51 t51_ = default;
                 T52 t52_ = default;
                 T53 t53_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -23519,7 +23625,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -23648,7 +23754,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -23704,11 +23814,9 @@ namespace SmartPackager
                 T52 t52_ = default;
                 T53 t53_ = default;
                 T54 t54_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -24296,7 +24404,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -24427,7 +24535,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -24484,11 +24596,9 @@ namespace SmartPackager
                 T53 t53_ = default;
                 T54 t54_ = default;
                 T55 t55_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -25086,7 +25196,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -25219,7 +25329,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -25277,11 +25391,9 @@ namespace SmartPackager
                 T54 t54_ = default;
                 T55 t55_ = default;
                 T56 t56_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -25889,7 +26001,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -26024,7 +26136,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -26083,11 +26199,9 @@ namespace SmartPackager
                 T55 t55_ = default;
                 T56 t56_ = default;
                 T57 t57_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -26705,7 +26819,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -26842,7 +26956,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -26902,11 +27020,9 @@ namespace SmartPackager
                 T56 t56_ = default;
                 T57 t57_ = default;
                 T58 t58_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -27534,7 +27650,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -27673,7 +27789,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -27734,11 +27854,9 @@ namespace SmartPackager
                 T57 t57_ = default;
                 T58 t58_ = default;
                 T59 t59_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -28376,7 +28494,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -28517,7 +28635,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -28579,11 +28701,9 @@ namespace SmartPackager
                 T58 t58_ = default;
                 T59 t59_ = default;
                 T60 t60_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -29231,7 +29351,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -29374,7 +29494,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -29437,11 +29561,9 @@ namespace SmartPackager
                 T59 t59_ = default;
                 T60 t60_ = default;
                 T61 t61_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -30099,7 +30221,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -30244,7 +30366,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -30308,11 +30434,9 @@ namespace SmartPackager
                 T60 t60_ = default;
                 T61 t61_ = default;
                 T62 t62_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -30980,7 +31104,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -31127,7 +31251,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -31192,11 +31320,9 @@ namespace SmartPackager
                 T61 t61_ = default;
                 T62 t62_ = default;
                 T63 t63_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -31874,7 +32000,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -32023,7 +32149,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -32089,11 +32219,9 @@ namespace SmartPackager
                 T62 t62_ = default;
                 T63 t63_ = default;
                 T64 t64_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -32781,7 +32909,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -32932,7 +33060,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -32999,11 +33131,9 @@ namespace SmartPackager
                 T63 t63_ = default;
                 T64 t64_ = default;
                 T65 t65_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -33701,7 +33831,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -33854,7 +33984,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -33922,11 +34056,9 @@ namespace SmartPackager
                 T64 t64_ = default;
                 T65 t65_ = default;
                 T66 t66_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -34634,7 +34766,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -34789,7 +34921,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -34858,11 +34994,9 @@ namespace SmartPackager
                 T65 t65_ = default;
                 T66 t66_ = default;
                 T67 t67_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -35580,7 +35714,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -35737,7 +35871,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -35807,11 +35945,9 @@ namespace SmartPackager
                 T66 t66_ = default;
                 T67 t67_ = default;
                 T68 t68_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -36539,7 +36675,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -36698,7 +36834,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -36769,11 +36909,9 @@ namespace SmartPackager
                 T67 t67_ = default;
                 T68 t68_ = default;
                 T69 t69_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -37511,7 +37649,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -37672,7 +37810,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -37744,11 +37886,9 @@ namespace SmartPackager
                 T68 t68_ = default;
                 T69 t69_ = default;
                 T70 t70_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -38496,7 +38636,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -38659,7 +38799,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -38732,11 +38876,9 @@ namespace SmartPackager
                 T69 t69_ = default;
                 T70 t70_ = default;
                 T71 t71_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -39494,7 +39636,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -39659,7 +39801,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -39733,11 +39879,9 @@ namespace SmartPackager
                 T70 t70_ = default;
                 T71 t71_ = default;
                 T72 t72_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -40505,7 +40649,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -40672,7 +40816,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -40747,11 +40895,9 @@ namespace SmartPackager
                 T71 t71_ = default;
                 T72 t72_ = default;
                 T73 t73_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -41529,7 +41675,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73, T74 t74)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -41698,7 +41844,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73, out t74);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -41774,11 +41924,9 @@ namespace SmartPackager
                 T72 t72_ = default;
                 T73 t73_ = default;
                 T74 t74_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -42566,7 +42714,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73, T74 t74, T75 t75)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -42737,7 +42885,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73, out t74, out t75);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -42814,11 +42966,9 @@ namespace SmartPackager
                 T73 t73_ = default;
                 T74 t74_ = default;
                 T75 t75_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -43616,7 +43766,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73, T74 t74, T75 t75, T76 t76)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -43789,7 +43939,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73, out t74, out t75, out t76);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -43867,11 +44021,9 @@ namespace SmartPackager
                 T74 t74_ = default;
                 T75 t75_ = default;
                 T76 t76_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -44679,7 +44831,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73, T74 t74, T75 t75, T76 t76, T77 t77)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -44854,7 +45006,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73, out t74, out t75, out t76, out t77);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -44933,11 +45089,9 @@ namespace SmartPackager
                 T75 t75_ = default;
                 T76 t76_ = default;
                 T77 t77_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -45755,7 +45909,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73, T74 t74, T75 t75, T76 t76, T77 t77, T78 t78)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -45932,7 +46086,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73, out t74, out t75, out t76, out t77, out t78);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -46012,11 +46170,9 @@ namespace SmartPackager
                 T76 t76_ = default;
                 T77 t77_ = default;
                 T78 t78_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -46844,7 +47000,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73, T74 t74, T75 t75, T76 t76, T77 t77, T78 t78, T79 t79)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -47023,7 +47179,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73, out t74, out t75, out t76, out t77, out t78, out t79);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -47104,11 +47264,9 @@ namespace SmartPackager
                 T77 t77_ = default;
                 T78 t78_ = default;
                 T79 t79_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -47946,7 +48104,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73, T74 t74, T75 t75, T76 t76, T77 t77, T78 t78, T79 t79, T80 t80)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -48127,7 +48285,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73, out t74, out t75, out t76, out t77, out t78, out t79, out t80);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -48209,11 +48371,9 @@ namespace SmartPackager
                 T78 t78_ = default;
                 T79 t79_ = default;
                 T80 t80_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -49061,7 +49221,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73, T74 t74, T75 t75, T76 t76, T77 t77, T78 t78, T79 t79, T80 t80, T81 t81)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -49244,7 +49404,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73, out t74, out t75, out t76, out t77, out t78, out t79, out t80, out t81);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -49327,11 +49491,9 @@ namespace SmartPackager
                 T79 t79_ = default;
                 T80 t80_ = default;
                 T81 t81_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -50189,7 +50351,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73, T74 t74, T75 t75, T76 t76, T77 t77, T78 t78, T79 t79, T80 t80, T81 t81, T82 t82)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -50374,7 +50536,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73, out t74, out t75, out t76, out t77, out t78, out t79, out t80, out t81, out t82);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -50458,11 +50624,9 @@ namespace SmartPackager
                 T80 t80_ = default;
                 T81 t81_ = default;
                 T82 t82_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -51330,7 +51494,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73, T74 t74, T75 t75, T76 t76, T77 t77, T78 t78, T79 t79, T80 t80, T81 t81, T82 t82, T83 t83)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -51517,7 +51681,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73, out t74, out t75, out t76, out t77, out t78, out t79, out t80, out t81, out t82, out t83);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -51602,11 +51770,9 @@ namespace SmartPackager
                 T81 t81_ = default;
                 T82 t82_ = default;
                 T83 t83_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -52484,7 +52650,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73, T74 t74, T75 t75, T76 t76, T77 t77, T78 t78, T79 t79, T80 t80, T81 t81, T82 t82, T83 t83, T84 t84)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -52673,7 +52839,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73, out t74, out t75, out t76, out t77, out t78, out t79, out t80, out t81, out t82, out t83, out t84);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -52759,11 +52929,9 @@ namespace SmartPackager
                 T82 t82_ = default;
                 T83 t83_ = default;
                 T84 t84_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -53651,7 +53819,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73, T74 t74, T75 t75, T76 t76, T77 t77, T78 t78, T79 t79, T80 t80, T81 t81, T82 t82, T83 t83, T84 t84, T85 t85)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -53842,7 +54010,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73, out t74, out t75, out t76, out t77, out t78, out t79, out t80, out t81, out t82, out t83, out t84, out t85);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -53929,11 +54101,9 @@ namespace SmartPackager
                 T83 t83_ = default;
                 T84 t84_ = default;
                 T85 t85_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -54831,7 +55001,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73, T74 t74, T75 t75, T76 t76, T77 t77, T78 t78, T79 t79, T80 t80, T81 t81, T82 t82, T83 t83, T84 t84, T85 t85, T86 t86)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -55024,7 +55194,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73, out t74, out t75, out t76, out t77, out t78, out t79, out t80, out t81, out t82, out t83, out t84, out t85, out t86);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -55112,11 +55286,9 @@ namespace SmartPackager
                 T84 t84_ = default;
                 T85 t85_ = default;
                 T86 t86_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -56024,7 +56196,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73, T74 t74, T75 t75, T76 t76, T77 t77, T78 t78, T79 t79, T80 t80, T81 t81, T82 t82, T83 t83, T84 t84, T85 t85, T86 t86, T87 t87)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -56219,7 +56391,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73, out t74, out t75, out t76, out t77, out t78, out t79, out t80, out t81, out t82, out t83, out t84, out t85, out t86, out t87);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -56308,11 +56484,9 @@ namespace SmartPackager
                 T85 t85_ = default;
                 T86 t86_ = default;
                 T87 t87_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -57230,7 +57404,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73, T74 t74, T75 t75, T76 t76, T77 t77, T78 t78, T79 t79, T80 t80, T81 t81, T82 t82, T83 t83, T84 t84, T85 t85, T86 t86, T87 t87, T88 t88)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -57427,7 +57601,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73, out t74, out t75, out t76, out t77, out t78, out t79, out t80, out t81, out t82, out t83, out t84, out t85, out t86, out t87, out t88);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -57517,11 +57695,9 @@ namespace SmartPackager
                 T86 t86_ = default;
                 T87 t87_ = default;
                 T88 t88_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -58449,7 +58625,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73, T74 t74, T75 t75, T76 t76, T77 t77, T78 t78, T79 t79, T80 t80, T81 t81, T82 t82, T83 t83, T84 t84, T85 t85, T86 t86, T87 t87, T88 t88, T89 t89)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -58648,7 +58824,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73, out t74, out t75, out t76, out t77, out t78, out t79, out t80, out t81, out t82, out t83, out t84, out t85, out t86, out t87, out t88, out t89);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -58739,11 +58919,9 @@ namespace SmartPackager
                 T87 t87_ = default;
                 T88 t88_ = default;
                 T89 t89_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -59681,7 +59859,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73, T74 t74, T75 t75, T76 t76, T77 t77, T78 t78, T79 t79, T80 t80, T81 t81, T82 t82, T83 t83, T84 t84, T85 t85, T86 t86, T87 t87, T88 t88, T89 t89, T90 t90)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -59882,7 +60060,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73, out t74, out t75, out t76, out t77, out t78, out t79, out t80, out t81, out t82, out t83, out t84, out t85, out t86, out t87, out t88, out t89, out t90);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -59974,11 +60156,9 @@ namespace SmartPackager
                 T88 t88_ = default;
                 T89 t89_ = default;
                 T90 t90_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -60926,7 +61106,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73, T74 t74, T75 t75, T76 t76, T77 t77, T78 t78, T79 t79, T80 t80, T81 t81, T82 t82, T83 t83, T84 t84, T85 t85, T86 t86, T87 t87, T88 t88, T89 t89, T90 t90, T91 t91)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -61129,7 +61309,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73, out t74, out t75, out t76, out t77, out t78, out t79, out t80, out t81, out t82, out t83, out t84, out t85, out t86, out t87, out t88, out t89, out t90, out t91);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -61222,11 +61406,9 @@ namespace SmartPackager
                 T89 t89_ = default;
                 T90 t90_ = default;
                 T91 t91_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -62184,7 +62366,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73, T74 t74, T75 t75, T76 t76, T77 t77, T78 t78, T79 t79, T80 t80, T81 t81, T82 t82, T83 t83, T84 t84, T85 t85, T86 t86, T87 t87, T88 t88, T89 t89, T90 t90, T91 t91, T92 t92)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -62389,7 +62571,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91, out T92 t92)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91, out T92 t92)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73, out t74, out t75, out t76, out t77, out t78, out t79, out t80, out t81, out t82, out t83, out t84, out t85, out t86, out t87, out t88, out t89, out t90, out t91, out t92);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91, out T92 t92)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -62483,11 +62669,9 @@ namespace SmartPackager
                 T90 t90_ = default;
                 T91 t91_ = default;
                 T92 t92_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -63455,7 +63639,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73, T74 t74, T75 t75, T76 t76, T77 t77, T78 t78, T79 t79, T80 t80, T81 t81, T82 t82, T83 t83, T84 t84, T85 t85, T86 t86, T87 t87, T88 t88, T89 t89, T90 t90, T91 t91, T92 t92, T93 t93)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -63662,7 +63846,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91, out T92 t92, out T93 t93)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91, out T92 t92, out T93 t93)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73, out t74, out t75, out t76, out t77, out t78, out t79, out t80, out t81, out t82, out t83, out t84, out t85, out t86, out t87, out t88, out t89, out t90, out t91, out t92, out t93);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91, out T92 t92, out T93 t93)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -63757,11 +63945,9 @@ namespace SmartPackager
                 T91 t91_ = default;
                 T92 t92_ = default;
                 T93 t93_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -64739,7 +64925,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73, T74 t74, T75 t75, T76 t76, T77 t77, T78 t78, T79 t79, T80 t80, T81 t81, T82 t82, T83 t83, T84 t84, T85 t85, T86 t86, T87 t87, T88 t88, T89 t89, T90 t90, T91 t91, T92 t92, T93 t93, T94 t94)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -64948,7 +65134,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91, out T92 t92, out T93 t93, out T94 t94)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91, out T92 t92, out T93 t93, out T94 t94)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73, out t74, out t75, out t76, out t77, out t78, out t79, out t80, out t81, out t82, out t83, out t84, out t85, out t86, out t87, out t88, out t89, out t90, out t91, out t92, out t93, out t94);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91, out T92 t92, out T93 t93, out T94 t94)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -65044,11 +65234,9 @@ namespace SmartPackager
                 T92 t92_ = default;
                 T93 t93_ = default;
                 T94 t94_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -66036,7 +66224,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73, T74 t74, T75 t75, T76 t76, T77 t77, T78 t78, T79 t79, T80 t80, T81 t81, T82 t82, T83 t83, T84 t84, T85 t85, T86 t86, T87 t87, T88 t88, T89 t89, T90 t90, T91 t91, T92 t92, T93 t93, T94 t94, T95 t95)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -66247,7 +66435,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91, out T92 t92, out T93 t93, out T94 t94, out T95 t95)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91, out T92 t92, out T93 t93, out T94 t94, out T95 t95)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73, out t74, out t75, out t76, out t77, out t78, out t79, out t80, out t81, out t82, out t83, out t84, out t85, out t86, out t87, out t88, out t89, out t90, out t91, out t92, out t93, out t94, out t95);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91, out T92 t92, out T93 t93, out T94 t94, out T95 t95)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -66344,11 +66536,9 @@ namespace SmartPackager
                 T93 t93_ = default;
                 T94 t94_ = default;
                 T95 t95_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -67346,7 +67536,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73, T74 t74, T75 t75, T76 t76, T77 t77, T78 t78, T79 t79, T80 t80, T81 t81, T82 t82, T83 t83, T84 t84, T85 t85, T86 t86, T87 t87, T88 t88, T89 t89, T90 t90, T91 t91, T92 t92, T93 t93, T94 t94, T95 t95, T96 t96)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -67559,7 +67749,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91, out T92 t92, out T93 t93, out T94 t94, out T95 t95, out T96 t96)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91, out T92 t92, out T93 t93, out T94 t94, out T95 t95, out T96 t96)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73, out t74, out t75, out t76, out t77, out t78, out t79, out t80, out t81, out t82, out t83, out t84, out t85, out t86, out t87, out t88, out t89, out t90, out t91, out t92, out t93, out t94, out t95, out t96);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91, out T92 t92, out T93 t93, out T94 t94, out T95 t95, out T96 t96)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -67657,11 +67851,9 @@ namespace SmartPackager
                 T94 t94_ = default;
                 T95 t95_ = default;
                 T96 t96_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -68669,7 +68861,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73, T74 t74, T75 t75, T76 t76, T77 t77, T78 t78, T79 t79, T80 t80, T81 t81, T82 t82, T83 t83, T84 t84, T85 t85, T86 t86, T87 t87, T88 t88, T89 t89, T90 t90, T91 t91, T92 t92, T93 t93, T94 t94, T95 t95, T96 t96, T97 t97)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -68884,7 +69076,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91, out T92 t92, out T93 t93, out T94 t94, out T95 t95, out T96 t96, out T97 t97)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91, out T92 t92, out T93 t93, out T94 t94, out T95 t95, out T96 t96, out T97 t97)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73, out t74, out t75, out t76, out t77, out t78, out t79, out t80, out t81, out t82, out t83, out t84, out t85, out t86, out t87, out t88, out t89, out t90, out t91, out t92, out t93, out t94, out t95, out t96, out t97);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91, out T92 t92, out T93 t93, out T94 t94, out T95 t95, out T96 t96, out T97 t97)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -68983,11 +69179,9 @@ namespace SmartPackager
                 T95 t95_ = default;
                 T96 t96_ = default;
                 T97 t97_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -70005,7 +70199,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73, T74 t74, T75 t75, T76 t76, T77 t77, T78 t78, T79 t79, T80 t80, T81 t81, T82 t82, T83 t83, T84 t84, T85 t85, T86 t86, T87 t87, T88 t88, T89 t89, T90 t90, T91 t91, T92 t92, T93 t93, T94 t94, T95 t95, T96 t96, T97 t97, T98 t98)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -70222,7 +70416,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91, out T92 t92, out T93 t93, out T94 t94, out T95 t95, out T96 t96, out T97 t97, out T98 t98)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91, out T92 t92, out T93 t93, out T94 t94, out T95 t95, out T96 t96, out T97 t97, out T98 t98)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73, out t74, out t75, out t76, out t77, out t78, out t79, out t80, out t81, out t82, out t83, out t84, out t85, out t86, out t87, out t88, out t89, out t90, out t91, out t92, out t93, out t94, out t95, out t96, out t97, out t98);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91, out T92 t92, out T93 t93, out T94 t94, out T95 t95, out T96 t96, out T97 t97, out T98 t98)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -70322,11 +70520,9 @@ namespace SmartPackager
                 T96 t96_ = default;
                 T97 t97_ = default;
                 T98 t98_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -71354,7 +71550,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73, T74 t74, T75 t75, T76 t76, T77 t77, T78 t78, T79 t79, T80 t80, T81 t81, T82 t82, T83 t83, T84 t84, T85 t85, T86 t86, T87 t87, T88 t88, T89 t89, T90 t90, T91 t91, T92 t92, T93 t93, T94 t94, T95 t95, T96 t96, T97 t97, T98 t98, T99 t99)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -71573,7 +71769,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91, out T92 t92, out T93 t93, out T94 t94, out T95 t95, out T96 t96, out T97 t97, out T98 t98, out T99 t99)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91, out T92 t92, out T93 t93, out T94 t94, out T95 t95, out T96 t96, out T97 t97, out T98 t98, out T99 t99)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73, out t74, out t75, out t76, out t77, out t78, out t79, out t80, out t81, out t82, out t83, out t84, out t85, out t86, out t87, out t88, out t89, out t90, out t91, out t92, out t93, out t94, out t95, out t96, out t97, out t98, out t99);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91, out T92 t92, out T93 t93, out T94 t94, out T95 t95, out T96 t96, out T97 t97, out T98 t98, out T99 t99)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -71674,11 +71874,9 @@ namespace SmartPackager
                 T97 t97_ = default;
                 T98 t98_ = default;
                 T99 t99_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);
@@ -72716,7 +72914,7 @@ namespace SmartPackager
             public unsafe void PackUP(byte[] destination, int offset, T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6, T7 t7, T8 t8, T9 t9, T10 t10, T11 t11, T12 t12, T13 t13, T14 t14, T15 t15, T16 t16, T17 t17, T18 t18, T19 t19, T20 t20, T21 t21, T22 t22, T23 t23, T24 t24, T25 t25, T26 t26, T27 t27, T28 t28, T29 t29, T30 t30, T31 t31, T32 t32, T33 t33, T34 t34, T35 t35, T36 t36, T37 t37, T38 t38, T39 t39, T40 t40, T41 t41, T42 t42, T43 t43, T44 t44, T45 t45, T46 t46, T47 t47, T48 t48, T49 t49, T50 t50, T51 t51, T52 t52, T53 t53, T54 t54, T55 t55, T56 t56, T57 t57, T58 t58, T59 t59, T60 t60, T61 t61, T62 t62, T63 t63, T64 t64, T65 t65, T66 t66, T67 t67, T68 t68, T69 t69, T70 t70, T71 t71, T72 t72, T73 t73, T74 t74, T75 t75, T76 t76, T77 t77, T78 t78, T79 t79, T80 t80, T81 t81, T82 t82, T83 t83, T84 t84, T85 t85, T86 t86, T87 t87, T88 t88, T89 t89, T90 t90, T91 t91, T92 t92, T93 t93, T94 t94, T95 t95, T96 t96, T97 t97, T98 t98, T99 t99, T100 t100)
             {
                 int __length = destination.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
+                if ((uint)offset >= (uint)destination.Length) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = destination)
                 {
                     StackWriter writer = new StackWriter(UnsafeArray.Create(__buf + offset, __length));
@@ -72937,7 +73135,11 @@ namespace SmartPackager
             /// <summary>
             /// Распаковывает данные из массива
             /// </summary>
-            public unsafe void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91, out T92 t92, out T93 t93, out T94 t94, out T95 t95, out T96 t96, out T97 t97, out T98 t98, out T99 t99, out T100 t100)
+            public void UnPack(byte[] source, int offset, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91, out T92 t92, out T93 t93, out T94 t94, out T95 t95, out T96 t96, out T97 t97, out T98 t98, out T99 t99, out T100 t100)
+                => UnPack(source.AsSpan(offset), out t1, out t2, out t3, out t4, out t5, out t6, out t7, out t8, out t9, out t10, out t11, out t12, out t13, out t14, out t15, out t16, out t17, out t18, out t19, out t20, out t21, out t22, out t23, out t24, out t25, out t26, out t27, out t28, out t29, out t30, out t31, out t32, out t33, out t34, out t35, out t36, out t37, out t38, out t39, out t40, out t41, out t42, out t43, out t44, out t45, out t46, out t47, out t48, out t49, out t50, out t51, out t52, out t53, out t54, out t55, out t56, out t57, out t58, out t59, out t60, out t61, out t62, out t63, out t64, out t65, out t66, out t67, out t68, out t69, out t70, out t71, out t72, out t73, out t74, out t75, out t76, out t77, out t78, out t79, out t80, out t81, out t82, out t83, out t84, out t85, out t86, out t87, out t88, out t89, out t90, out t91, out t92, out t93, out t94, out t95, out t96, out t97, out t98, out t99, out t100);
+
+            /// <summary>Распаковывает данные в пределах переданного диапазона.</summary>
+            public unsafe void UnPack(ReadOnlySpan<byte> source, out T1 t1, out T2 t2, out T3 t3, out T4 t4, out T5 t5, out T6 t6, out T7 t7, out T8 t8, out T9 t9, out T10 t10, out T11 t11, out T12 t12, out T13 t13, out T14 t14, out T15 t15, out T16 t16, out T17 t17, out T18 t18, out T19 t19, out T20 t20, out T21 t21, out T22 t22, out T23 t23, out T24 t24, out T25 t25, out T26 t26, out T27 t27, out T28 t28, out T29 t29, out T30 t30, out T31 t31, out T32 t32, out T33 t33, out T34 t34, out T35 t35, out T36 t36, out T37 t37, out T38 t38, out T39 t39, out T40 t40, out T41 t41, out T42 t42, out T43 t43, out T44 t44, out T45 t45, out T46 t46, out T47 t47, out T48 t48, out T49 t49, out T50 t50, out T51 t51, out T52 t52, out T53 t53, out T54 t54, out T55 t55, out T56 t56, out T57 t57, out T58 t58, out T59 t59, out T60 t60, out T61 t61, out T62 t62, out T63 t63, out T64 t64, out T65 t65, out T66 t66, out T67 t67, out T68 t68, out T69 t69, out T70 t70, out T71 t71, out T72 t72, out T73 t73, out T74 t74, out T75 t75, out T76 t76, out T77 t77, out T78 t78, out T79 t79, out T80 t80, out T81 t81, out T82 t82, out T83 t83, out T84 t84, out T85 t85, out T86 t86, out T87 t87, out T88 t88, out T89 t89, out T90 t90, out T91 t91, out T92 t92, out T93 t93, out T94 t94, out T95 t95, out T96 t96, out T97 t97, out T98 t98, out T99 t99, out T100 t100)
             {
                 T1 t1_ = default;
                 T2 t2_ = default;
@@ -73039,11 +73241,9 @@ namespace SmartPackager
                 T98 t98_ = default;
                 T99 t99_ = default;
                 T100 t100_ = default;
-                int __length = source.Length - offset;
-                if (__length < 1) throw new ArgumentOutOfRangeException(nameof(offset));
                 fixed (byte* __buf = source)
                 {
-                    StackReader reader = new StackReader(UnsafeArray.Create(__buf + offset, __length));
+                    StackReader reader = new StackReader(UnsafeArray.Create(__buf, source.Length));
                     Ipm1.UnPack(ref reader, out t1_);
                     Ipm2.UnPack(ref reader, out t2_);
                     Ipm3.UnPack(ref reader, out t3_);

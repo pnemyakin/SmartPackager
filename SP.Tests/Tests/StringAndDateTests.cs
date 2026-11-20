@@ -12,6 +12,16 @@ public class StringAndDateTests
     [TestMethod] public void String_Numbers() => Assert.AreEqual("12345678", RT("12345678"));
 
     [TestMethod]
+    public void UnPack_RespectsSliceLength()
+    {
+        var packer = SmartPackager.Packager.Create<string>();
+        var data = packer.PackUP("hello");
+        Assert.ThrowsException<ArgumentOutOfRangeException>(() => packer.UnPack(data.AsSpan(0, data.Length - 1), out _));
+        packer.UnPack(data.AsSpan(), out var result);
+        Assert.AreEqual("hello", result);
+    }
+
+    [TestMethod]
     public void String_Unicode()
     {
         const string s = "Привет мир! 你好世界 🎉 العالم";

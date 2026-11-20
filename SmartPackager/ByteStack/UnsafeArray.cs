@@ -34,7 +34,7 @@ namespace SmartPackager.ByteStack
         public static void UseArray(byte[] array, int offset, UnsafeArrayAction action)
         {
             int length = array.Length - offset;
-            if (length < 1)
+            if ((uint)offset >= (uint)array.Length)
                 throw new ArgumentOutOfRangeException("SmartPackager => incorrect data");
             fixed (byte* p = array)
             {
@@ -56,6 +56,7 @@ namespace SmartPackager.ByteStack
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static UnsafeArray Create(byte* buffer, int length)
         {
+            if (length < 0) throw new ArgumentOutOfRangeException(nameof(length));
             return new UnsafeArray { Buffer = buffer, Length = length, CanUse = true };
         }
 
@@ -74,12 +75,11 @@ namespace SmartPackager.ByteStack
         /// <summary>
         /// Генерирует ошибку если индекс вышел за диапазон массива
         /// </summary>
-        /// <param name="maxIndex">максимальный необходимый индекс для записи</param>
         /// <exception cref="ArgumentOutOfRangeException">возникнет если массив выйдет за границы буфера</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private void ThrowLength(long maxIndex)
+        private void ThrowLength(long offset, long size)
         {
-            if (maxIndex > Length)
+            if ((ulong)offset > (ulong)Length || (ulong)size > (ulong)(Length - offset))
                 throw new ArgumentOutOfRangeException("index");
         }
 
@@ -87,7 +87,7 @@ namespace SmartPackager.ByteStack
         public T Get<T>(long offset) where T : unmanaged
         {
             ThrowUse();
-            ThrowLength(offset + sizeof(T));
+            ThrowLength(offset, sizeof(T));
 
             return *((T*)(Buffer + offset));
         }
@@ -96,7 +96,7 @@ namespace SmartPackager.ByteStack
         public void Set<T>(long offset, T val) where T : unmanaged
         {
             ThrowUse();
-            ThrowLength(offset + sizeof(T));
+            ThrowLength(offset, sizeof(T));
 
             var ptr = Buffer + offset;
 
@@ -107,8 +107,8 @@ namespace SmartPackager.ByteStack
         public void Set<T>(long offset, T[] array) where T : unmanaged
         {
             ThrowUse();
-            int len = sizeof(T) * array.Length;
-            ThrowLength(offset + len);
+            long len = (long)sizeof(T) * array.Length;
+            ThrowLength(offset, len);
 
             fixed (void* arr_ptr = array)
             {
@@ -125,7 +125,7 @@ namespace SmartPackager.ByteStack
             // long-арифметика: sizeof(T)*size не переполняется, поэтому проверка границ ниже
             // корректно отсекает раздутый счётчик из недоверенного буфера (иначе — OOB чтение).
             long len = (long)sizeof(T) * size;
-            ThrowLength(offset + len);
+            ThrowLength(offset, len);
 
             T[] array = new T[size];
             fixed (void* arr_ptr = array)
@@ -139,7 +139,7 @@ namespace SmartPackager.ByteStack
         public void WriteUnsafeArray(IntPtr* ptr, long offset, int length)
         {
             ThrowUse();
-            ThrowLength(offset + length);
+            ThrowLength(offset, length);
             System.Buffer.MemoryCopy(ptr, Buffer + offset, length, length);
         }
 
@@ -147,7 +147,7 @@ namespace SmartPackager.ByteStack
         public void ReadUnsafeArray(IntPtr* ptr, long offset, int length)
         {
             ThrowUse();
-            ThrowLength(offset + length);
+            ThrowLength(offset, length);
             System.Buffer.MemoryCopy(Buffer + offset, ptr, length, length);
         }
     }
