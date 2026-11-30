@@ -1,10 +1,10 @@
 # SmartPackager
 
-SmartPackager is a binary serialization library for .NET. It packs objects, structs, classes, and arrays into compact byte sequences and reconstructs them on the other end. Packers are resolved once on first use then cached, so repeated pack/unpack calls pay no reflection cost.
+SmartPackager is a binary serialization library for .NET. It packs objects, structs, classes, and arrays into byte sequences and reconstructs them on the other end. SmartPackager resolves and caches packing methods on first use.
 
-Targets **netstandard2.1**, compatible with .NET 5 through 9 and Unity 2021+.
+The library targets **netstandard2.1**. The project builds an x64 assembly by default.
 
-**New: [backward-compatible mode](Docs/CompatibleMode.md)** — self-describing binary packages that survive schema evolution. Ideal for save games, configuration snapshots, and long-lived persisted data. The fast path is untouched.
+Save games and other long-lived data can include schema metadata for migration. See [backward-compatible mode](Docs/CompatibleMode.md).
 
 Detailed docs: [API reference](Docs/API.md) | [Binary format](Docs/BinaryFormat.md) | [Custom packers](Docs/CustomPackers.md) | [Compatible mode](Docs/CompatibleMode.md) | [Original Word document](Docs/SmartPackager.docx)
 
@@ -12,34 +12,30 @@ Detailed docs: [API reference](Docs/API.md) | [Binary format](Docs/BinaryFormat.
 
 ## Requirements
 
-- .NET Standard 2.1 or later (.NET 5/6/7/8/9, Unity 2021+)
-- C# 8 or later
-- The core library uses unsafe code internally; consuming projects do not need `AllowUnsafeBlocks`
+- A runtime that supports .NET Standard 2.1 and the target architecture of the DLL.
+- To build from source, use a compiler that supports C# 12 collection expressions. The project sets `LangVersion` to `latest`.
+- The library enables unsafe code internally. Consumers can use its public packing APIs with their default compiler settings.
 
 ---
 
 ## Unity and IL2CPP
 
-The automatic packer for classes and structs uses `System.Linq.Expressions` to compile fast typed getter/setter delegates at runtime. This works on Mono and all standard .NET runtimes, but IL2CPP (the Unity ahead-of-time compiler) does not support runtime code generation, so `Expression.Lambda(...).Compile()` throws at runtime.
+By default, the automatic packer compiles getter and setter delegates for members of classes and managed structs. For IL2CPP, define `UNITY` when compiling SmartPackager. This switches each member access to reflection through `FieldInfo` or `PropertyInfo`.
 
-To work around this, build the library with the `UNITY` preprocessor symbol defined. Under that symbol, the getter/setter compilation path is replaced with plain `FieldInfo.GetValue` / `FieldInfo.SetValue` reflection calls, which IL2CPP can handle. Packing of plain unmanaged structs and all built-in collection types is unaffected; only the automatic packer for classes and managed structs becomes slower.
-
-In the Unity project add `UNITY` to **Player Settings → Other Settings → Scripting Define Symbols**, or pass `-define:UNITY` when building the DLL outside Unity.
-
-Performance impact: field access through `FieldInfo` is roughly 10× slower than the compiled-expression path. For most game data structures packed once per frame or on save/load, this is not significant, but pack-heavy hot paths may need hand-written custom packers to avoid the overhead.
+When compiling the source inside Unity, add `UNITY` to **Player Settings → Other Settings → Scripting Define Symbols**. When importing a prebuilt DLL, build that DLL with `UNITY` defined and the target architecture set for your player.
 
 ---
 
 ## Quick start
 
-Create a packer once and keep the instance. Creating it is the expensive step (reflection happens here); Pack/Unpack calls are fast.
+Reuse a packer when reading and writing the same type or sequence of types.
 
 ```csharp
-// Single type
-var packer = Packager.Create<PlayerData>();
+using SmartPackager;
 
-byte[] bytes = packer.PackUP(player);
-packer.UnPack(bytes, 0, out PlayerData restored);
+var packer = Packager.Create<string>();
+byte[] bytes = packer.PackUP("hello");
+packer.UnPack(bytes, 0, out string restored);
 ```
 
 Multiple types packed into one buffer:
@@ -59,7 +55,7 @@ var packer = Packager.Create<int>();
 int needed = packer.CalcNeedSize(42);
 byte[] buffer = new byte[needed];
 
-packer.PackUP(42, buffer, 0);
+packer.PackUP(buffer, 0, 42);
 packer.UnPack(buffer, 0, out int value);
 ```
 
@@ -69,50 +65,50 @@ packer.UnPack(buffer, 0, out int value);
 
 ### Unmanaged value types
 
-Any C# unmanaged type — plain structs containing only unmanaged fields (`int`, `float`, `bool`, `Guid`, enum, nested unmanaged structs, etc.) — is handled automatically. The struct is copied as raw memory, which is the fastest possible path.
+The default packer copies primitives and enums as raw memory. It also copies a non-generic struct when every field recursively meets the same rules or is a pointer. Examples include `int`, `float`, and `Guid`. A registered packer for a type takes precedence.
 
 ### Built-in managed and collection types
 
 | Type | Notes |
 |---|---|
-| `string` | UTF-8 encoded; null-safe |
-| `T[]` | Any element type; multi-dimensional arrays up to rank N supported |
+| `string` | A 32-bit count followed by UTF-16 code units (2 bytes each). A count of `-1` represents `null`. |
+| Arrays | One-dimensional `T[]` and rectangular arrays of ranks 2 through 10, with a supported element type. |
 | `List<T>` | Null and empty safe |
-| `Dictionary<TKey, TValue>` | Null and empty safe |
+| `Dictionary<TKey, TValue>` | Restored with `EqualityComparer<TKey>.Default` |
 | `SortedDictionary<TKey, TValue>` | Restored with `Comparer<TKey>.Default` |
-| `HashSet<T>` | Null and empty safe |
-| `SortedSet<T>` | Sorted order preserved on restore |
+| `HashSet<T>` | Restored with `EqualityComparer<T>.Default` |
+| `SortedSet<T>` | Restored with `Comparer<T>.Default` |
 | `Queue<T>` | FIFO order preserved |
 | `Stack<T>` | Top-of-stack order preserved |
 | `Nullable<T>` / `T?` | Any struct `T` |
-| `DateTime` | |
-| `TimeSpan` | |
+| `DateTime` | Stored as ticks and restored with `DateTimeKind.Unspecified` |
+| `TimeSpan` | Stored as ticks |
 | `Uri` | Stored as `OriginalString` |
 | `Version` | Stored as `ToString()` |
 
 ### Automatic packing for classes and structs
 
-Any type not listed above is handled by the automatic packer. It walks the type via reflection and collects:
+For a class or managed struct without a registered packer, SmartPackager discovers the following instance members on first use.
 
-- All public instance fields that are not `readonly`, `const`, or backing fields of auto-properties
-- All public instance auto-properties that have both a getter and a setter
-- Private fields too, when the type is marked `[SearchPrivateFields]`
+- Public writable fields, plus non-public fields when the type has `[SearchPrivateFields]`. It skips constants, read-only fields, auto-property backing fields, and fields marked `[NonSerialized]` or `[NotPack]`.
+- Writable properties with a public getter, including properties with hand-written accessors. Use `[NotPack]` to exclude a property or indexer.
 
-Each field or property is packed recursively using the same rules, so nested types with any combination of the above are fully supported.
+The type needs at least one eligible member. Classes also need a public parameterless constructor. SmartPackager resolves a packer for each member type.
 
 ```csharp
-public class PlayerData
-{
-    public int Id;
-    public string Name;
-    public Vec3 Position;   // unmanaged struct, copied as raw memory
-    public float Health;
-    public int[] Inventory;
-}
+using SmartPackager;
 
+var player = new PlayerData { Id = 42, Name = "Alex", Inventory = new[] { 7, 12 } };
 var packer = Packager.Create<PlayerData>();
 byte[] bytes = packer.PackUP(player);
 packer.UnPack(bytes, 0, out PlayerData restored);
+
+public class PlayerData
+{
+    public int Id;
+    public string Name = "";
+    public int[] Inventory = System.Array.Empty<int>();
+}
 ```
 
 ---
@@ -137,7 +133,7 @@ public class Entity
 
 ### `[SearchPrivateFields]`
 
-Tells the automatic packer to include private instance fields in addition to public ones. This does not affect properties.
+Includes non-public instance fields in the automatic packer's search. Properties still require a public getter.
 
 ```csharp
 using SmartPackager.Automatic;
@@ -154,9 +150,11 @@ public class SecretStore
 
 ## Custom packers
 
-Implement `IPackagerMethod<T>` to control how a specific type is packed. No registration is needed — the class is discovered automatically at startup by scanning all loaded assemblies.
+Implement `IPackagerMethod<T>` to control how a specific type is packed. On the first packer lookup, SmartPackager scans the assemblies loaded in the current application domain. If an assembly containing a custom packer loads later, call `PackMethods.SetupAgainPackMethods()` before creating the packer.
 
 ```csharp
+using System;
+using System.Drawing;
 using SmartPackager;
 using SmartPackager.ByteStack;
 
@@ -182,21 +180,24 @@ See [Docs/CustomPackers.md](Docs/CustomPackers.md) for the full guide, including
 
 ## Backward-compatible mode
 
-Packages include metadata (type names, field names, byte offsets) alongside the binary data. At read time, the library compares the stored schema with the current type and auto-selects the best strategy:
+Use `Packager.Create<T>()` for compatible packages. The multi-type `PackUP_Compatible` overloads write only their first argument. To persist several values in one compatible package, put them in a single class.
 
-- **100% match** → same fast path as `PackUP`/`UnPack`
-- **Partial match** — fields added/removed/renamed → adaptive field-by-field reading
-- **Critical mismatch** → `IncompatibleDataException`
+Each package contains type names, member names and byte offsets. `UnPack_Compatible` checks the stored schema and uses the reported status to read the payload.
+
+- **Compatible** uses the ordinary unpacker after the schema check.
+- **CompatibleWithWarnings** reads matching members individually and applies supported migrations.
+- **Incompatible** raises `IncompatibleDataException`.
 
 ```csharp
-using SmartPackager.Compatible;
+using System;
+using SmartPackager;
 
 var packer = Packager.Create<PlayerData>();
 
 // Pack with metadata
 byte[] bytes = packer.PackUP_Compatible(player);
 
-// Check compatibility BEFORE unpacking (~3 us, does not read payload)
+// Inspect the schema before reading the payload
 var report = packer.CheckCompatibility(bytes);
 Console.WriteLine(report.Status);  // Compatible / CompatibleWithWarnings / Incompatible
 
@@ -204,7 +205,7 @@ Console.WriteLine(report.Status);  // Compatible / CompatibleWithWarnings / Inco
 packer.UnPack_Compatible(bytes, 0, out PlayerData restored);
 ```
 
-Migration attributes: `[FormerlyNamed]`, `[TypeAlias]`, `[DefaultWhenMissing]`, `[CriticalForCompatibility]`, `[TypeConverter]`.
+`[FormerlyNamed]` and `[TypeAlias]` let the schema checker match old names. `[DefaultWhenMissing]` supplies a value for a missing member, and `[CriticalForCompatibility]` identifies required data. The checker recognizes `[TypeConverter]`. Field-by-field unpacking currently applies only built-in type conversions.
 
 See [Docs/CompatibleMode.md](Docs/CompatibleMode.md) for the full guide.
 
@@ -230,21 +231,19 @@ Benchmarks run on .NET 9.0, Intel Xeon w5-2455X, BenchmarkDotNet 0.14.0, Release
 | Roundtrip `int` (pack + unpack) | 11.0 ns | 32 B |
 | Pack `int`, pre-allocated buffer | **2.26 ns** | **—** |
 | Unpack `int`, pre-allocated buffer | **3.01 ns** | **—** |
+| Pack `PlayerData`, pre-allocated buffer | 169 ns | 584 B |
+| Unpack `PlayerData`, pre-allocated buffer | 217 ns | 1 136 B |
 
-**Compatible mode** (metadata overhead, one-time per package):
+**Compatible mode**
 
 | Operation | Mean | Allocated |
 |---|---:|---:|
 | Pack `int` + metadata | 1,679 ns | 3 346 B |
 | Unpack `int` + metadata check | 746 ns | 576 B |
 | Pack `int[1000]` + metadata | 1,585 ns | 12 848 B |
-| Unpack `PlayerData` compatible (100% match, FastPath) | 3,930 ns | 3 820 B |
-| Pack `PlayerData`, pre-allocated buffer | 169 ns | 584 B |
-| Unpack `PlayerData`, pre-allocated buffer | 217 ns | 1 136 B |
+| Unpack `PlayerData` compatible (100% match, FastPath) | 3,930 ns | 3.82 KB |
 
-The 32 B on `Pack int` is the returned `byte[]`. Pass in a pre-allocated buffer and both the array allocation and the infrastructure overhead disappear: 2.26 ns with zero allocations.
-
-The remaining allocations in `Pack PlayerData` with a pre-allocated buffer (584 B) come from encoding the string field inside `PlayerData`, not from the serialization infrastructure itself.
+Packing an `int` into an existing buffer avoids allocating the output array. Packing `PlayerData` into an existing buffer still allocates a character array for the string field and storage for tracking object references.
 
 Run the benchmarks:
 
@@ -252,7 +251,7 @@ Run the benchmarks:
 dotnet run -c Release --project SP.Benchmarks -- --job short
 ```
 
-Benchmark source: [SP.Benchmarks/PackBenchmarks.cs](SP.Benchmarks/PackBenchmarks.cs)
+Benchmark source for [ordinary packing](SP.Benchmarks/PackBenchmarks.cs) and [compatible mode](SP.Benchmarks/PackBenchmarks_Compatible.cs).
 
 ---
 

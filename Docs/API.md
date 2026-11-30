@@ -5,7 +5,7 @@
 - [Packager (static)](#packager)
 - [Packager.M&lt;T1, ...&gt; (packer bundle)](#packagerm)
 - [Compatible mode API](#compatible-mode-api)
-- [Compatibility report types](#compatibility-report-types)
+- [CompatibilityReport](#compatibilityreport)
 - [IPackagerMethod&lt;T&gt;](#ipackagermethodt)
 - [IPackagerMethodGeneric](#ipackagermethodgeneric)
 - [StackWriter](#stackwriter)
@@ -17,18 +17,18 @@
 
 ## Packager
 
-Static factory class. All expensive work (reflection, code generation) happens during `Create` or `GetMethod`. Keep the returned instances and reuse them.
+Static factory class. The first call to `GetMethod`, directly or through `Create`, scans the loaded assemblies for packers. SmartPackager caches the resolved packer for each type.
 
-### `Packager.Create<T1[, T2, ..., T15]>()`
+### `Packager.Create<T1[, T2, ..., T100]>()`
 
-Creates a packer bundle for one to fifteen types. The types do not need to be related.
+Creates a packer bundle for one to 100 types. The types can be unrelated.
 
 ```csharp
 var single = Packager.Create<PlayerData>();
 var multi  = Packager.Create<int, string, float>();
 ```
 
-Returns a `Packager.M<T1>` or `Packager.M<T1, T2>` (etc.) value struct.
+Returns an instance of the corresponding `Packager.M<...>` class.
 
 ### `Packager.GetMethod<T>()`
 
@@ -48,7 +48,7 @@ Returns `true` if the serialized size of `T` is always the same regardless of th
 
 ## Packager.M
 
-`Packager.M<T1>`, `Packager.M<T1, T2>`, ... up to `Packager.M<T1, ..., T15>` are value structs returned by `Packager.Create`. Each variant exposes the same methods, overloaded for the number of types.
+The `Packager.M<...>` classes expose fast packing and unpacking methods for one to 100 values in type-argument order. For compatible packages, use a single-type bundle for each value. The multi-type compatible writer stores only the first value.
 
 The examples below use `M<T>` (single type) but the signatures for multi-type variants follow the same pattern with additional parameters.
 
@@ -60,14 +60,14 @@ Packs the value into a new byte array and returns it.
 byte[] bytes = packer.PackUP(player);
 ```
 
-### `PackUP(T1 value, byte[] buffer, int offset)`
+### `PackUP(byte[] destination, int offset, T1 t1)`
 
 Packs the value into an existing buffer starting at `offset`. The buffer must be large enough; use `CalcNeedSize` first.
 
 ```csharp
 int size = packer.CalcNeedSize(player);
 byte[] buf = new byte[size];
-packer.PackUP(player, buf, 0);
+packer.PackUP(buf, 0, player);
 ```
 
 ### `UnPack(byte[] buffer, int offset, out T1 result)`
@@ -78,7 +78,7 @@ Unpacks from `buffer` starting at `offset`.
 packer.UnPack(bytes, 0, out PlayerData player);
 ```
 
-### `UnPack(Stream stream, int offset, out T1 result)`
+### `UnPack(Stream source, long offset, out T1 t1)`
 
 Unpacks from a `Stream`. Stream-backed unpacking is useful when you do not want to materialize the full buffer in memory.
 
@@ -125,7 +125,7 @@ packer.UnPack_Compatible(bytes, 0, out PlayerData restored);
 
 Stream-backed compatible unpack.
 
-### `CheckCompatibility(byte[] source, int offset) → CompatibilityReport`
+### `CheckCompatibility(byte[] source, int offset = 0) → CompatibilityReport`
 
 Reads ONLY the metadata — does not touch the payload. Returns a report describing the compatibility status.
 
@@ -134,7 +134,7 @@ var report = packer.CheckCompatibility(bytes);
 Console.WriteLine(report.Status); // Compatible / CompatibleWithWarnings / Incompatible
 ```
 
-### `CheckCompatibility(Stream source, long offset) → CompatibilityReport`
+### `CheckCompatibility(Stream source, long offset = 0) → CompatibilityReport`
 
 Stream-backed compatibility check.
 
@@ -207,7 +207,7 @@ public interface IPackagerMethodGeneric
 
 ## StackWriter
 
-A `ref struct` that writes into either a `byte[]` or a `Stream` without boxing. Obtained internally; you interact with it only when writing a custom packer.
+A struct that writes to a buffer or stream. Custom packers receive it by reference.
 
 ```csharp
 public void Write<T>(T value) where T : unmanaged
@@ -221,7 +221,7 @@ public unsafe void Write(IntPtr* pointer, int length)
 
 Writes `length` bytes from the memory pointed to by `pointer`.
 
-### WriteLength / WriteReferenceOrNull helpers
+### Lengths and arrays
 
 The built-in packers use two higher-level conventions that you can follow in custom packers:
 
@@ -241,16 +241,16 @@ public T Read<T>() where T : unmanaged
 Reads an unmanaged value from the current position and advances by `sizeof(T)`.
 
 ```csharp
-public T Read<T>(int count) where T : unmanaged
+public T[] Read<T>(int length) where T : unmanaged
 ```
 
-Reads `count` elements of type `T` and returns them as `T[]`.
+Reads `length` elements of type `T` and returns them as `T[]`.
 
 ```csharp
-public unsafe void ReadUnsafeArray(IntPtr* destination, int length)
+public unsafe void Read(IntPtr* point, int length)
 ```
 
-Copies `length` bytes into the memory at `destination`.
+Copies `length` bytes into the memory at `point`.
 
 ---
 
@@ -259,10 +259,11 @@ Copies `length` bytes into the memory at `destination`.
 Accumulates the total byte count without writing anything. Used in `GetSize` implementations.
 
 ```csharp
-public void Add<T>(int count = 1) where T : unmanaged
+public void Add<T>() where T : unmanaged
+public void Add<T>(long count) where T : unmanaged
 ```
 
-Adds `count * sizeof(T)` to the running total.
+Adds `sizeof(T)` or `count * sizeof(T)` to the running total.
 
 ```csharp
 public void AddLength()
@@ -320,7 +321,7 @@ Targets: class, struct. `AllowMultiple`.
 Maps an old type full name to the current type. Allows reading data packed under a previous type name.
 
 ```csharp
-[TypeAlias("MyGame.OldNamespace.PlayerData")]
+[TypeAlias("MyGame.OldNamespace:PlayerData")]
 public class PlayerData { }
 ```
 
@@ -350,9 +351,4 @@ public InventoryData Inventory;
 
 Targets: field, property. `AllowMultiple`.
 
-Specifies a custom `ITypeConverter` to use when the field type changes between versions.
-
-```csharp
-[TypeConverter(typeof(DamageTypeConverter), FromType = typeof(int))]
-public DamageType Damage;
-```
+The compatibility checker recognizes this attribute. The current field-by-field reader applies only built-in conversions. For a change that requires `ITypeConverter.Convert`, unpack into the original type and migrate the value in application code.

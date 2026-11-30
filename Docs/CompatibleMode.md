@@ -180,7 +180,7 @@ All in `SmartPackager.Compatible` namespace.
 | `[TypeAlias("OldNamespace:OldType")]` | class, struct | Maps old type full name to current type. `AllowMultiple`. |
 | `[DefaultWhenMissing(value)]` | field, property | Default value when field is new (not in old data). |
 | `[CriticalForCompatibility]` | field, property, class, struct | If this field/type can't be read, the entire package is Incompatible. |
-| `[TypeConverter(typeof(MyConverter))]` | field, property | Custom converter when the field type changes. Converter must implement `ITypeConverter`. |
+| `[TypeConverter(typeof(MyConverter))]` | field, property | The compatibility checker recognizes the attribute. The current reader applies only built-in conversions. For a custom conversion, unpack the original type and migrate the value in application code. |
 
 ---
 
@@ -202,11 +202,11 @@ Reads metadata, checks compatibility, then unpacks using the best strategy. Thro
 
 Stream-backed version. Reads payload into a buffer for the FieldByField strategy.
 
-### `CheckCompatibility(byte[] source, int offset) → CompatibilityReport`
+### `CheckCompatibility(byte[] source, int offset = 0) → CompatibilityReport`
 
 Reads ONLY the metadata, compares with the current type, returns a report. Does NOT read the payload. Fast (~3 µs for typical types).
 
-### `CheckCompatibility(Stream source, long offset) → CompatibilityReport`
+### `CheckCompatibility(Stream source, long offset = 0) → CompatibilityReport`
 
 Stream-backed compatibility check.
 

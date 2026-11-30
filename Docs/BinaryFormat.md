@@ -17,11 +17,13 @@ There is no file header, version marker, or type tag — the caller is responsib
 
 ## Conventions
 
-**Length prefix** — a signed 32-bit integer (`int`, 4 bytes) that precedes variable-length data.
+**Length prefix** — a signed 32-bit integer (`int`, 4 bytes). Strings and built-in collection packers use these values.
 
 - `−1` means the value is `null`.
 - `0` means the collection or string is empty but not null.
 - Any positive value is the element or character count.
+
+Arrays and automatically packed classes start with a signed 64-bit reference marker. A marker of `−1` represents null, `−2` introduces inline data, and a nonnegative marker points to previously written data. Only `−2` is followed by the object's contents.
 
 **Fixed vs variable size** — packers where `IsFixedSize = true` always write the same number of bytes regardless of the value. Packers where `IsFixedSize = false` write a variable amount and must use `GetSize` / `CalcNeedSize` before packing into a pre-allocated buffer.
 
@@ -29,7 +31,7 @@ There is no file header, version marker, or type tag — the caller is responsib
 
 ## Primitive and unmanaged value types
 
-Any C# unmanaged type (`int`, `float`, `bool`, `Guid`, plain structs, etc.) is written as its raw in-memory representation using `sizeof(T)` bytes.
+The automatic unmanaged packer writes the raw in-memory representation of `T` using `sizeof(T)` bytes. It handles types such as `int`, `float`, `bool`, `Guid` and plain unmanaged structs. Registered packers take precedence and define their own format, including the built-in packers for `DateTime` and `TimeSpan`.
 
 ```
 [ sizeof(T) bytes — raw memory copy ]
@@ -62,7 +64,7 @@ Examples:
 Null: `length = −1`, no character data follows.  
 Empty string: `length = 0`, no character data follows.
 
-`char` is a 2-byte UTF-16 code unit. A 30-character string occupies `4 + 30 × 2 = 64` bytes.
+`char` is a 2-byte UTF-16 code unit. A string with `Length == 30` occupies `4 + 30 × 2 = 64` bytes.
 
 `IsFixedSize = false`.
 
@@ -95,29 +97,28 @@ Stored as `TimeSpan.Ticks`.
 ## T[] (one-dimensional array)
 
 ```
-[ int count (4 bytes) ]
-[ element × count ]
+[ long reference marker (8 bytes) ]
+    if marker == −2:
+        [ int count (4 bytes) ]
+        [ element × count ]
 ```
 
-Null: `count = −1`, no element data follows.  
-Empty array: `count = 0`, no element data follows.
+A null array occupies eight bytes. A new empty array has marker `−2` followed by a count of zero.
 
 For unmanaged element types the elements are written as a single raw memory block (`count × sizeof(T)` bytes). For managed element types each element is packed recursively.
 
 `IsFixedSize = false`.
 
-### Multi-dimensional arrays (rank ≥ 2)
+### Multi-dimensional arrays (ranks 2 through 10)
 
 ```
-[ int rank (4 bytes) ]
-[ int length_dim0 (4 bytes) ]
-[ int length_dim1 (4 bytes) ]
-...
-[ int length_dimN (4 bytes) ]
-[ element × total_count ]
+[ long reference marker (8 bytes) ]
+    if marker == −2:
+        [ int length for each dimension (4 bytes each) ]
+        [ element × total_count ]
 ```
 
-Elements are written in row-major order (last index varies fastest, matching C# `Array.GetValue` order).
+The declared array type supplies the rank. The inline data contains one length per dimension, followed by the elements in row-major order (last index varies fastest).
 
 ---
 
@@ -243,18 +244,17 @@ Null: `length = −1`.
 
 ## Automatic packer for classes and structs
 
-There is no separate envelope around class fields. Each field or property is written one after the other in the order the packer discovered them (public instance fields first, then public instance auto-properties, in the order `Type.GetFields` / `Type.GetProperties` returns them).
+The automatic packer combines eligible instance fields and properties and sorts them by member name. Properties need a public getter and a setter. Automatically packed classes require a public parameterless constructor. A managed struct starts directly with its members.
 
 ```
-[ field_0 ]
-[ field_1 ]
+[ class only: long reference marker (8 bytes) ]
+[ member_0 ]
+[ member_1 ]
 ...
-[ field_N ]
+[ member_N ]
 ```
 
-The packer for a class does not write any null marker for the class instance itself. Null class references are currently not supported by the automatic packer; pass a default-constructed instance if this matters. Nested types follow their own format recursively.
-
-`IsFixedSize = true` only if every discovered field has `IsFixedSize = true`.
+For a class, only a new instance (marker `−2`) includes the member data. Each member follows its type's format recursively. The automatic managed-container packer reports `IsFixedSize = false`.
 
 ---
 

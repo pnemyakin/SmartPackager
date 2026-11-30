@@ -63,26 +63,27 @@ using SmartPackager.ByteStack;
 public class PackNamedInt : IPackagerMethod<(string Label, int Value)>
 {
     // Delegate string packing to the registered string packer
-    private IPackagerMethod<string> _strPack = Packager.GetMethod<string>();
+    private IPackagerMethod<string>? _strPack;
+    private IPackagerMethod<string> StrPack => _strPack ??= Packager.GetMethod<string>();
 
     public Type TargetType  => typeof((string, int));
     public bool IsFixedSize => false;
 
     public void GetSize(ref StackMeter meter, (string Label, int Value) source)
     {
-        _strPack.GetSize(ref meter, source.Label);
+        StrPack.GetSize(ref meter, source.Label);
         meter.Add<int>(1);   // 4 bytes for Value
     }
 
     public void PackUP(ref StackWriter writer, (string Label, int Value) source)
     {
-        _strPack.PackUP(ref writer, source.Label);
+        StrPack.PackUP(ref writer, source.Label);
         writer.Write(source.Value);
     }
 
     public void UnPack(ref StackReader reader, out (string Label, int Value) destination)
     {
-        _strPack.UnPack(ref reader, out string label);
+        StrPack.UnPack(ref reader, out string label);
         int value = reader.Read<int>();
         destination = (label, value);
     }
@@ -91,9 +92,7 @@ public class PackNamedInt : IPackagerMethod<(string Label, int Value)>
 
 ### Delegating to other packers
 
-Use `Packager.GetMethod<T>()` to obtain the packer for any nested type. You can call it in the constructor, in a lazy-init property, or directly in the method body. The call is thread-safe and only triggers discovery once.
-
-If your custom packer is itself discovered during the initial scan, avoid calling `Packager.GetMethod` from the constructor — discovery may not be complete yet. Use a lazy property instead:
+Use `Packager.GetMethod<T>()` to obtain the packer for a nested type. SmartPackager constructs custom packers during discovery. Resolve nested packers on first use, after discovery finishes.
 
 ```csharp
 private IPackagerMethod<string>? _str;
@@ -186,8 +185,8 @@ When a field is packed by a custom (non-auto-generated) packer, the packer's ful
 `StackMeter` has two primary methods:
 
 ```csharp
-// Add count × sizeof(T) bytes
-meter.Add<T>(int count = 1);
+meter.Add<int>();       // sizeof(int)
+meter.Add<char>(10);    // 10 × sizeof(char)
 
 // Add sizeof(int) bytes — shorthand for a length-prefix slot
 meter.AddLength();
@@ -256,5 +255,5 @@ Also test that `CalcNeedSize` returns the correct value:
 ```csharp
 int size = packer.CalcNeedSize(original);
 byte[] buf = new byte[size];
-packer.PackUP(original, buf, 0);   // must not throw or overflow
+packer.PackUP(buf, 0, original);
 ```
