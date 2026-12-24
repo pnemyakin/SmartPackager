@@ -1,5 +1,7 @@
 # SmartPackager
 
+[SmartPackager 4.0 development specification](Docs/SmartPackager-4.md) · [Stable 3.1.0 source](https://github.com/pnemyakin/SmartPackager/tree/v3.1.0)
+
 SmartPackager is a binary serialization library for .NET. It packs objects, structs, classes, and arrays into byte sequences and reconstructs them on the other end. SmartPackager resolves and caches packing methods on first use.
 
 The library targets **netstandard2.1**. The project builds an x64 assembly by default.
