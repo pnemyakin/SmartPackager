@@ -1,72 +1,27 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>netstandard2.1</TargetFramework>
-    <OutputType>Library</OutputType>
-    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-	<LangVersion>latest</LangVersion>
-	<PlatformTarget>x64</PlatformTarget>
-	<Nullable>annotations</Nullable>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DefineConstants>TRACE;DEBUG</DefineConstants>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <DocumentationFile>bin\Debug\SmartPackager.xml</DocumentationFile>
-    
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-	  <DefineConstants>TRACE</DefineConstants>
-      <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-	  <Optimize>true</Optimize>
-	  
-	  <DocumentationFile>bin\Release\SmartPackager.xml</DocumentationFile>
+    <TargetFramework>net10.0</TargetFramework>
+    <Version>4.0.0</Version>
+    <Authors>Paul N</Authors>
+    <Description>Typed binary serialization with explicit schemas and a Roslyn generator for .NET 10 JIT and NativeAOT.</Description>
+    <RepositoryUrl>https://github.com/pnemyakin/SmartPackager</RepositoryUrl>
+    <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IsAotCompatible>true</IsAotCompatible>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);PackGeneratedAnalyzer</TargetsForTfmSpecificContentInPackage>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Update="Automatic\PackManagedAutomaticExtension_PackArrayRanks.g.cs">
-      <DesignTime>True</DesignTime>
-      <AutoGen>True</AutoGen>
-      <DependentUpon>PackManagedAutomaticExtension_PackArrayRanks.tt</DependentUpon>
-    </Compile>
-    <Compile Update="Packager.g.cs">
-      <DesignTime>True</DesignTime>
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Packager.tt</DependentUpon>
-    </Compile>
-    <Compile Update="Packager.Compatible.g.cs">
-      <DesignTime>True</DesignTime>
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Packager.Compatible.tt</DependentUpon>
-    </Compile>
+    <None Include="../README.md;../LICENSE.txt" Pack="true" PackagePath="/" />
+    <Compile Include="Wire/**/*.cs;Automatic/NotPackAttribute.cs;Automatic/SearchPrivateFieldsAttribute.cs" />
+    <ProjectReference Include="../SmartPackager.Generator/SmartPackager.Generator.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" OutputItemType="BundledGenerator" />
   </ItemGroup>
-  <ItemGroup>
-    <None Include="Packager.tt">
-      <Generator>TextTemplatingFileGenerator</Generator>
-      <LastGenOutput>Packager.g.cs</LastGenOutput>
-    </None>
-    <None Include="Packager.Compatible.tt">
-      <Generator>TextTemplatingFileGenerator</Generator>
-      <LastGenOutput>Packager.Compatible.g.cs</LastGenOutput>
-    </None>
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
-    <PackageReference Include="System.Data.DataSetExtensions" Version="4.5.0" />    
-	<PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="4.0.0" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Update="Automatic\PackManagedAutomaticExtension_PackArrayRanks.tt">
-      <Generator>TextTemplatingFileGenerator</Generator>
-      <LastGenOutput>PackManagedAutomaticExtension_PackArrayRanks.g.cs</LastGenOutput>
-    </None>
-    <None Update="Packager.tt">
-      <Generator>TextTemplatingFileGenerator</Generator>
-      <LastGenOutput>Packager.g.cs</LastGenOutput>
-    </None>
-    <None Update="Packager.Compatible.tt">
-      <Generator>TextTemplatingFileGenerator</Generator>
-      <LastGenOutput>Packager.Compatible.g.cs</LastGenOutput>
-    </None>
-  </ItemGroup>
-  <ItemGroup>
-    <Service Include="{508349b6-6b84-4df5-91f0-309beebad82d}" />
-  </ItemGroup>
+  <Target Name="PackGeneratedAnalyzer" DependsOnTargets="ResolveProjectReferences">
+    <Error Condition="'@(BundledGenerator)' == ''" Text="The package requires its source generator." />
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="@(BundledGenerator)" PackagePath="analyzers/dotnet/cs" />
+    </ItemGroup>
+  </Target>
 </Project>

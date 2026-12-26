@@ -36,7 +36,7 @@ namespace SmartPackager.ByteStack
             T data = new();
             byte[] buffer = new byte[size];
             Buffer.Position = offset;
-            Buffer.Read(buffer, 0, size);
+            Buffer.ReadExactly(buffer, 0, size);
             unsafe
             {
                 fixed (byte* ptr = buffer)
@@ -118,7 +118,7 @@ namespace SmartPackager.ByteStack
             byte[] buffer = new byte[len];
 
             Buffer.Position = offset;
-           Buffer.Read(buffer, 0, (int)len);
+            Buffer.ReadExactly(buffer, 0, (int)len);
 
             unsafe
             {
@@ -155,7 +155,7 @@ namespace SmartPackager.ByteStack
 
             byte[] buffer = new byte[length];
             Buffer.Position = offset;
-            Buffer.Read(buffer, 0, length);
+            Buffer.ReadExactly(buffer, 0, length);
 
             fixed (void* buffer_ptr = buffer)
             {

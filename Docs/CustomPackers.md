@@ -1,3 +1,5 @@
+> **3.1 archive.** For the current release see [SmartPackager 4.0](../README.md) and its [wire format](Format4.md).
+
 # SmartPackager — Writing Custom Packers
 
 A custom packer gives you full control over how a specific type is serialized. You might need one when:

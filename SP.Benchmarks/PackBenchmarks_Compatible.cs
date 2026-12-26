@@ -1,5 +1,4 @@
 using BenchmarkDotNet.Attributes;
-using BenchmarkDotNet.Jobs;
 using SmartPackager;
 using SmartPackager.Compatible;
 
@@ -10,7 +9,6 @@ namespace SP.Benchmarks;
 /// Запуск: dotnet run -c Release -- --filter *Compatible*
 /// </summary>
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net90)]
 public class PackBenchmarks_Compatible
 {
     // ── Packers ───────────────────────────────────────────────────────────────

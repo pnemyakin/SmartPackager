@@ -1,5 +1,4 @@
 using BenchmarkDotNet.Attributes;
-using BenchmarkDotNet.Jobs;
 using SmartPackager;
 
 namespace SP.Benchmarks;
@@ -8,7 +7,6 @@ namespace SP.Benchmarks;
 /// Запускать только в Release: dotnet run -c Release -- --job short
 /// </summary>
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net90)]
 public class PackBenchmarks
 {
     // ── Packers ───────────────────────────────────────────────────────────────

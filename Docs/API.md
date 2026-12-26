@@ -1,3 +1,5 @@
+> **3.1 archive.** For the current release see [SmartPackager 4.0](../README.md) and its [wire format](Format4.md).
+
 # SmartPackager — API Reference
 
 ## Contents

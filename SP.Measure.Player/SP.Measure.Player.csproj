@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+    <OptimizationPreference>Speed</OptimizationPreference>
+    <SmartPackagerRoot Condition="'$(SmartPackagerRoot)' == ''">..</SmartPackagerRoot>
+    <DefineConstants Condition="'$(PreviousGenerator)' == 'true'">$(DefineConstants);PREVIOUS_GENERATOR</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../SP.Measure/Timing.cs" Link="Timing.cs" />
+    <Compile Include="../SP.Benchmarks/BenchDataClasses.cs" Link="Models.cs" />
+    <ProjectReference Include="$(SmartPackagerRoot)/SmartPackager/SmartPackager.csproj" />
+    <ProjectReference Include="$(SmartPackagerRoot)/SmartPackager.Generator/SmartPackager.Generator.csproj"
+        OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>

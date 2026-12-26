@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 3.1 reference adapted to .NET 10 for the historical compatible-mode suite and comparisons only. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>SmartPackager.Legacy</AssemblyName>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>annotations</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../SmartPackager/**/*.cs" Exclude="../SmartPackager/obj/**;../SmartPackager/bin/**;../SmartPackager/Wire/**" />
+  </ItemGroup>
+</Project>

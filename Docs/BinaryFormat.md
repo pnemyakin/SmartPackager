@@ -1,3 +1,5 @@
+> **3.1 archive.** For the current release see [SmartPackager 4.0](../README.md) and its [wire format](Format4.md).
+
 # SmartPackager — Binary Format
 
 This document describes the on-wire layout produced and consumed by each built-in packer. All values are written in the native byte order of the host (little-endian on x86/x64).

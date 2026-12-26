@@ -206,7 +206,8 @@ namespace SmartPackager.Compatible
 
             var fieldQuery =
                 from field in type.GetFields(flags)
-                where !field.IsNotSerialized && !field.IsLiteral && !field.IsInitOnly && !field.IsStatic
+                where !field.IsDefined(typeof(NonSerializedAttribute), inherit: false)
+                   && !field.IsLiteral && !field.IsInitOnly && !field.IsStatic
                 where field.GetCustomAttribute<NotPackAttribute>() == null
                 where !field.Name.Contains("k__BackingField")
                 select (MemberInfo)field;

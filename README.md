@@ -1,262 +1,67 @@
-# SmartPackager
+# SmartPackager 4.0
 
-[SmartPackager 4.0 development specification](Docs/SmartPackager-4.md) · [Stable 3.1.0 source](https://github.com/pnemyakin/SmartPackager/tree/v3.1.0)
+SmartPackager serializes typed values into a span or a new byte array. A Roslyn generator follows explicit roots at build time and emits size, write and read methods. The same code runs under the .NET 10 JIT and NativeAOT. A standalone application needs no engine, network library, registration phase or assembly scan.
 
-SmartPackager is a binary serialization library for .NET. It packs objects, structs, classes, and arrays into byte sequences and reconstructs them on the other end. SmartPackager resolves and caches packing methods on first use.
+[Wire format and limits](Docs/Format4.md) · [Examples and custom codecs](Docs/Using4.md) · [Measurements on .NET 10](Docs/ShortNames.md) · [Generated code](Docs/StaticGeneration.md) · [Design](Docs/SmartPackager-4.md)
 
-The library targets **netstandard2.1**. The project builds an x64 assembly by default.
+## Serialize a vector
 
-Save games and other long-lived data can include schema metadata for migration. See [backward-compatible mode](Docs/CompatibleMode.md).
+Build the package from the checkout with `dotnet pack SmartPackager/SmartPackager.csproj -c Release`. Reference `SmartPackager` version `4.0.0` from the resulting local feed. The package includes the analyzer. For project references see [source setup](Docs/Using4.md#source-setup).
 
-Detailed docs: [API reference](Docs/API.md) | [Binary format](Docs/BinaryFormat.md) | [Custom packers](Docs/CustomPackers.md) | [Compatible mode](Docs/CompatibleMode.md) | [Original Word document](Docs/SmartPackager.docx)
-
----
-
-## Requirements
-
-- A runtime that supports .NET Standard 2.1 and the target architecture of the DLL.
-- To build from source, use a compiler that supports C# 12 collection expressions. The project sets `LangVersion` to `latest`.
-- The library enables unsafe code internally. Consumers can use its public packing APIs with their default compiler settings.
-
----
-
-## Unity and IL2CPP
-
-By default, the automatic packer compiles getter and setter delegates for members of classes and managed structs. For IL2CPP, define `UNITY` when compiling SmartPackager. This switches each member access to reflection through `FieldInfo` or `PropertyInfo`.
-
-When compiling the source inside Unity, add `UNITY` to **Player Settings → Other Settings → Scripting Define Symbols**. When importing a prebuilt DLL, build that DLL with `UNITY` defined and the target architecture set for your player.
-
----
-
-## Quick start
-
-Reuse a packer when reading and writing the same type or sequence of types.
-
-```csharp
-using SmartPackager;
-
-var packer = Packager.Create<string>();
-byte[] bytes = packer.PackUP("hello");
-packer.UnPack(bytes, 0, out string restored);
-```
-
-Multiple types packed into one buffer:
-
-```csharp
-var packer = Packager.Create<int, string, float>();
-
-byte[] bytes = packer.PackUP(42, "hello", 3.14f);
-packer.UnPack(bytes, 0, out int i, out string s, out float f);
-```
-
-Writing into a pre-allocated buffer (eliminates the output array allocation):
-
-```csharp
-var packer = Packager.Create<int>();
-
-int needed = packer.CalcNeedSize(42);
-byte[] buffer = new byte[needed];
-
-packer.PackUP(buffer, 0, 42);
-packer.UnPack(buffer, 0, out int value);
-```
-
----
-
-## Supported types
-
-### Unmanaged value types
-
-The default packer copies primitives and enums as raw memory. It also copies a non-generic struct when every field recursively meets the same rules or is a pointer. Examples include `int`, `float`, and `Guid`. A registered packer for a type takes precedence.
-
-### Built-in managed and collection types
-
-| Type | Notes |
-|---|---|
-| `string` | A 32-bit count followed by UTF-16 code units (2 bytes each). A count of `-1` represents `null`. |
-| Arrays | One-dimensional `T[]` and rectangular arrays of ranks 2 through 10, with a supported element type. |
-| `List<T>` | Null and empty safe |
-| `Dictionary<TKey, TValue>` | Restored with `EqualityComparer<TKey>.Default` |
-| `SortedDictionary<TKey, TValue>` | Restored with `Comparer<TKey>.Default` |
-| `HashSet<T>` | Restored with `EqualityComparer<T>.Default` |
-| `SortedSet<T>` | Restored with `Comparer<T>.Default` |
-| `Queue<T>` | FIFO order preserved |
-| `Stack<T>` | Top-of-stack order preserved |
-| `Nullable<T>` / `T?` | Any struct `T` |
-| `DateTime` | Stored as ticks and restored with `DateTimeKind.Unspecified` |
-| `TimeSpan` | Stored as ticks |
-| `Uri` | Stored as `OriginalString` |
-| `Version` | Stored as `ToString()` |
-
-### Automatic packing for classes and structs
-
-For a class or managed struct without a registered packer, SmartPackager discovers the following instance members on first use.
-
-- Public writable fields, plus non-public fields when the type has `[SearchPrivateFields]`. It skips constants, read-only fields, auto-property backing fields, and fields marked `[NonSerialized]` or `[NotPack]`.
-- Writable properties with a public getter, including properties with hand-written accessors. Use `[NotPack]` to exclude a property or indexer.
-
-The type needs at least one eligible member. Classes also need a public parameterless constructor. SmartPackager resolves a packer for each member type.
-
-```csharp
-using SmartPackager;
-
-var player = new PlayerData { Id = 42, Name = "Alex", Inventory = new[] { 7, 12 } };
-var packer = Packager.Create<PlayerData>();
-byte[] bytes = packer.PackUP(player);
-packer.UnPack(bytes, 0, out PlayerData restored);
-
-public class PlayerData
-{
-    public int Id;
-    public string Name = "";
-    public int[] Inventory = System.Array.Empty<int>();
-}
-```
-
----
-
-## Attributes
-
-### `[NotPack]`
-
-Excludes a field or property from automatic packing.
-
-```csharp
-using SmartPackager.Automatic;
-
-public class Entity
-{
-    public int Id;
-
-    [NotPack]
-    public int RuntimeCacheSlot;   // not written to the buffer
-}
-```
-
-### `[SearchPrivateFields]`
-
-Includes non-public instance fields in the automatic packer's search. Properties still require a public getter.
-
-```csharp
-using SmartPackager.Automatic;
-
-[SearchPrivateFields]
-public class SecretStore
-{
-    private int _secret;
-    public  int Public;
-}
-```
-
----
-
-## Custom packers
-
-Implement `IPackagerMethod<T>` to control how a specific type is packed. On the first packer lookup, SmartPackager scans the assemblies loaded in the current application domain. If an assembly containing a custom packer loads later, call `PackMethods.SetupAgainPackMethods()` before creating the packer.
-
-```csharp
-using System;
-using System.Drawing;
-using SmartPackager;
-using SmartPackager.ByteStack;
-
-public class PackColor : IPackagerMethod<Color>
-{
-    public Type TargetType  => typeof(Color);
-    public bool IsFixedSize => true;   // always 4 bytes
-
-    public void GetSize(ref StackMeter meter, Color source)
-        => meter.Add<int>(1);   // 4 bytes
-
-    public void PackUP(ref StackWriter writer, Color source)
-        => writer.Write(source.ToArgb());
-
-    public void UnPack(ref StackReader reader, out Color destination)
-        => destination = Color.FromArgb(reader.Read<int>());
-}
-```
-
-See [Docs/CustomPackers.md](Docs/CustomPackers.md) for the full guide, including open generic packers.
-
----
-
-## Backward-compatible mode
-
-Use `Packager.Create<T>()` for compatible packages. The multi-type `PackUP_Compatible` overloads write only their first argument. To persist several values in one compatible package, put them in a single class.
-
-Each package contains type names, member names and byte offsets. `UnPack_Compatible` checks the stored schema and uses the reported status to read the payload.
-
-- **Compatible** uses the ordinary unpacker after the schema check.
-- **CompatibleWithWarnings** reads matching members individually and applies supported migrations.
-- **Incompatible** raises `IncompatibleDataException`.
+With an application named `Game.Client` targeting `net10.0`, this is a complete `Program.cs`.
 
 ```csharp
 using System;
 using SmartPackager;
+using SmartPackager.Generated;
 
-var packer = Packager.Create<PlayerData>();
+[assembly: PackRoot(typeof(Position), "Point")]
 
-// Pack with metadata
-byte[] bytes = packer.PackUP_Compatible(player);
+var codec = Game_ClientPacks.Point;
+var value = new Position { X = 1, Y = -2, Z = 3 };
+Span<byte> destination = stackalloc byte[codec.Size(value)];
+int written = codec.Pack(value, destination);
+Position restored = codec.Unpack(destination[..written]);
+Console.WriteLine($"{written} bytes, Z = {restored.Z}");
 
-// Inspect the schema before reading the payload
-var report = packer.CheckCompatibility(bytes);
-Console.WriteLine(report.Status);  // Compatible / CompatibleWithWarnings / Incompatible
-
-// Unpack (auto-strategy)
-packer.UnPack_Compatible(bytes, 0, out PlayerData restored);
+public struct Position
+{
+    public float X, Y, Z;
+}
 ```
 
-`[FormerlyNamed]` and `[TypeAlias]` let the schema checker match old names. `[DefaultWhenMissing]` supplies a value for a missing member, and `[CriticalForCompatibility]` identifies required data. The checker recognizes `[TypeConverter]`. Field-by-field unpacking currently applies only built-in type conversions.
+`Point.FixedSize` is 12. The payload is `0000803F000000C000004040`. To allocate the output use `byte[] bytes = codec.Pack(value)`. When using pooled memory pass the **logical message slice** to `Unpack`. Trailing data is rejected.
 
-See [Docs/CompatibleMode.md](Docs/CompatibleMode.md) for the full guide.
+The generator computes the vector's field offsets 0, 4 and 8. Its standalone entry points check the span once and access the fields directly. For a variable message the generator also checks whether any two values could share an identity. See [generated entry points](Docs/Using4.md#generated-entry-points) for how this works and how to rebuild an earlier 4.0 development build.
 
----
+## What ships
 
-## Performance
+- The runtime targets `net10.0`. The generator targets `netstandard2.0` for the Roslyn host. The packages use the .NET 10 SDK.
+- `[assembly: PackRoot(typeof(T), "Name")]` publishes a sealed, typed implementation of `WireCodec<T>`. Keep the concrete type with `var` at a hot call site. Use the module named after the assembly with punctuation replaced by underscores and the suffix `Packs`. Referencing an assembly does not select all its roots.
+- Supported graphs include scalars, UTF-8 strings, nullable values, writable structs and classes, arrays, rectangular and jagged arrays, and `List<T>`. Shared references and cycles survive a single operation. Unsupported types can declare a [custom format](Docs/Using4.md#custom-codecs).
+- A `byte[]` owns its data. A `BorrowedBytes` value is a stack-only view of a validated input slice. Private fields require explicit selection and are accessed with statically generated `UnsafeAccessor` declarations.
 
-Benchmarks run on .NET 9.0, Intel Xeon w5-2455X, BenchmarkDotNet 0.14.0, Release build.
+## NativeAOT performance
 
-| Operation | Mean | Allocated |
-|---|---:|---:|
-| Pack `int` | 6.06 ns | 32 B |
-| Pack `string` (~30 chars) | 21.1 ns | 176 B |
-| Pack `int[1000]` | 250 ns | 4 952 B |
-| Pack `PlayerData` | 248 ns | 1 328 B |
-| Pack `WorldChunk` (16×16 heightmap + float[256]) | 391 ns | 3 160 B |
-| Pack `M<int, string, float>` | 19.8 ns | 88 B |
-| Unpack `int` | 3.50 ns | — |
-| Unpack `string` (~30 chars) | 25.0 ns | 168 B |
-| Unpack `int[1000]` | 505 ns | 8 504 B |
-| Unpack `PlayerData` | 214 ns | 1 136 B |
-| Unpack `WorldChunk` | 360 ns | 3 824 B |
-| Roundtrip `int` (pack + unpack) | 11.0 ns | 32 B |
-| Pack `int`, pre-allocated buffer | **2.26 ns** | **—** |
-| Unpack `int`, pre-allocated buffer | **3.01 ns** | **—** |
-| Pack `PlayerData`, pre-allocated buffer | 169 ns | 584 B |
-| Unpack `PlayerData`, pre-allocated buffer | 217 ns | 1 136 B |
+Set `<OptimizationPreference>Speed</OptimizationPreference>` in the **final executable project** when publishing for speed. The SmartPackager library and its NuGet package do not choose this setting for an application. [SP.Measure](SP.Measure/SP.Measure.csproj) uses it for the [NativeAOT measurements](Docs/StaticGeneration.md). See [application setup](Docs/Using4.md#nativeaot-publishing).
 
-**Compatible mode**
+## Build and verify
 
-| Operation | Mean | Allocated |
-|---|---:|---:|
-| Pack `int` + metadata | 1,679 ns | 3 346 B |
-| Unpack `int` + metadata check | 746 ns | 576 B |
-| Pack `int[1000]` + metadata | 1,585 ns | 12 848 B |
-| Unpack `PlayerData` compatible (100% match, FastPath) | 3,930 ns | 3.82 KB |
-
-Packing an `int` into an existing buffer avoids allocating the output array. Packing `PlayerData` into an existing buffer still allocates a character array for the string field and storage for tracking object references.
-
-Run the benchmarks:
-
-```
-dotnet run -c Release --project SP.Benchmarks -- --job short
+```powershell
+dotnet build SmartPackager.sln -c Release
+dotnet test SmartPackager.sln -c Release --no-build
+dotnet SP.Diagnostics/bin/Release/net10.0/SP.Diagnostics.dll
+dotnet SP.Probe/bin/Release/net10.0/SP.Probe.dll ru-RU Docs/fixtures-v4.hex
+dotnet publish SP.Probe/SP.Probe.csproj -c Release -r win-x64 -p:PublishAot=true
+./SP.Probe/bin/Release/net10.0/win-x64/publish/SP.Probe.exe tr-TR Docs/fixtures-v4.hex
 ```
 
-Benchmark source for [ordinary packing](SP.Benchmarks/PackBenchmarks.cs) and [compatible mode](SP.Benchmarks/PackBenchmarks_Compatible.cs).
+The native example requires the Windows x64 NativeAOT build tools. To run the cross-process check in both directions, execute `./SP.Probe/Test-Wire.ps1`. It writes fresh JIT and native fixtures under the build directory, reads them with the other host and compares both builds to the checked-in messages. `SP.Diagnostics` compiles positive and negative consumer projects. `SP.Probe` checks [fixed bytes](Docs/fixtures-v4.hex), bounds, borrowed data, private fields in a separate assembly and warm vector allocations. [SP.WireTests](SP.WireTests) exercises 4.0. The independent `SP.Tests` suite targets the 3.1 reference library.
 
----
+## Moving from 3.1
 
-## License
+4.0 changes the API and wire representation. Use matching schemas on both ends. Retain the old reader for existing 3.x saves. There is no 4.0 compatible-save reader or migration tool. Older Unity players, IL2CPP and .NET Framework are outside this release's tested targets.
 
-See [LICENSE.txt](LICENSE.txt).
+The [3.1 source](https://github.com/pnemyakin/SmartPackager/tree/v3.1.0), [published .NET 9 measurements](Docs/Measurements-3.1.md), [3.1 API](Docs/API.md), [compatible mode](Docs/CompatibleMode.md) and [original Word document](Docs/SmartPackager.docx) remain available for reference. `SmartPackager.Legacy` compiles the older sources only for tests and comparisons. The .NET 10 build handles partial stream reads with `ReadExactly` and checks `NonSerializedAttribute` without the obsolete formatter API. The 4.0 runtime project explicitly selects its own sources.
+
+[MIT license](LICENSE.txt)
