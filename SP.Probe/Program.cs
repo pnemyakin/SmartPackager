@@ -29,6 +29,12 @@ using static SmartPackager.Generated.SP_ProbePacks;
 [assembly: PackRoot(typeof(Guid), "Id")]
 [assembly: PackCodec(typeof(Color), typeof(ColorCodec), 1, 1, PayloadLifetime.Independent)]
 
+if (args is ["--check-inputs", .. var coordinates])
+{
+    new ProbeValidation.InputChecks().Run(coordinates);
+    return;
+}
+
 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(args.ElementAtOrDefault(0) ?? "en-US");
 var fixtures = new List<string>();
 var fromPeer = args.Length > 1 && File.Exists(args[1]) ? File.ReadAllLines(args[1]) : null;
@@ -142,6 +148,8 @@ if (args.Length > 1)
     else File.WriteAllLines(args[1], fixtures);
 }
 Console.WriteLine($"PASS {fixtures.Count} fixtures, vector 12 bytes, 0 allocated");
+await Features.Verify(args.ElementAtOrDefault(2));
+Discovery.Verify(args.ElementAtOrDefault(3));
 
 
 public sealed class Node

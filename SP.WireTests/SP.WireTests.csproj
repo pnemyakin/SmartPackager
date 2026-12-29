@@ -6,6 +6,8 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Examples/Inventory/InventoryCodec.cs" Link="InventoryCodec.cs" />
+    <Compile Include="../SP.Benchmarks/BenchDataClasses.cs" Link="Workloads.cs" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
     <PackageReference Include="MSTest" Version="3.6.4" />
     <ProjectReference Include="../SmartPackager/SmartPackager.csproj" />

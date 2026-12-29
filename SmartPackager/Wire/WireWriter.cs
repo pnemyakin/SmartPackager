@@ -118,5 +118,13 @@ public ref struct WireWriter(Span<byte> buffer)
         if (index > 0) Int32(index);
         return index == 0;
     }
+    public bool BeginConstructed(object? value)
+    {
+        if (!Begin(value)) return false;
+        _references.MarkPending(value!);
+        return true;
+    }
+
+    public void EndConstructed(object value) => _references.EndConstructed(value);
     public void End() => _references.End();
 }

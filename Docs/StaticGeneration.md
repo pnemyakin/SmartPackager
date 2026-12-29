@@ -1,6 +1,6 @@
 # Generated operations in SmartPackager 4.0 on .NET 10
 
-**See [the latest measurements](ShortNames.md) for the subsequent changes to string encoding and a new 3.1 and 4.0 comparison.**
+**See [short strings](ShortNames.md) for the subsequent changes to string encoding and [the release measurements](ReleaseMeasurements.md) for the 3.1 and 4.0 comparison.**
 
 The main comparison uses the same 4.0 payloads before and after the generator change. It covers the generated code, the runtime reader and writer, and the public entry points together. The 3.1 column uses the older wire format on the same .NET 10 runtime.
 

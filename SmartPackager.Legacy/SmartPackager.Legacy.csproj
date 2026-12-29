@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- 3.1 reference adapted to .NET 10 for the historical compatible-mode suite and comparisons only. -->
+  <!-- 3.1 reference adapted to .NET 10 for historical tests, comparisons and the offline migration utility. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>SmartPackager.Legacy</AssemblyName>

@@ -1,5 +1,7 @@
 # Writing short strings and PlayerData on .NET 10
 
+[Release measurements](ReleaseMeasurements.md) cover the current `Packager` API and both JIT and NativeAOT.
+
 The two builds in the first comparison use the same generator, schema and test harness. Only the string writer differs in the production codec. The earlier [generator comparison](StaticGeneration.md) and [analysis of dynamic PGO](PlayerData.md) describe the starting point.
 
 All timing cells show **median [minimum–maximum] ns per operation** across six fresh processes for each configuration. The brackets describe the observed process medians. One process warms each case for at least 500 ms and reports the median of nine batch averages. The CSV files also contain the extremes within each process. Empty-call timings are included as controls. All times are unadjusted.

@@ -8,6 +8,8 @@ public sealed class PackRootAttribute(Type type, string name) : Attribute
 {
     public Type Type { get; } = type;
     public string Name { get; } = name;
+    /// <summary>Also generate a separate, versioned save codec.</summary>
+    public bool Compatible { get; set; }
 }
 
 /// <summary>Opt in to a specific representation. Version is part of the schema.</summary>
@@ -48,6 +50,8 @@ public abstract class WireCodec<T> where T : allows ref struct
 {
     public abstract string Schema { get; }
     public abstract int FixedSize { get; }
+    /// <summary>A lower bound for one encoded value, including any reference tag.</summary>
+    public virtual int MinimumSize => Math.Max(0, FixedSize);
     public abstract PayloadLifetime Lifetime { get; }
     public abstract int Measure(ref MeasureContext context, T value);
     public abstract void Write(ref WireWriter writer, T value);
@@ -75,6 +79,15 @@ public abstract class WireCodec<T> where T : allows ref struct
             throw new InvalidDataException("Size changed during serialization.");
         return destination;
     }
+
+    /// <summary>Indicates that this generated root can retain model or collection storage.</summary>
+    public virtual bool SupportsReuse => false;
+
+    /// <summary>Validate the complete message before changing the destination. Unsupported
+    /// graphs use replacement. The caller must exclusively own the destination during the call.</summary>
+    public virtual void UnpackInto(ReadOnlySpan<byte> message, ref T destination,
+        long maxCollectionBytes = WireReader.DefaultCollectionBytes) =>
+        destination = Unpack(message, maxCollectionBytes);
 
     public virtual T Unpack(ReadOnlySpan<byte> message) => Unpack(message, WireReader.DefaultCollectionBytes);
 

@@ -8,7 +8,7 @@ using static SmartPackager.Schema.SchemaModel;
 
 namespace SmartPackager.Schema;
 
-internal sealed class Emitter
+internal sealed partial class Emitter
 {
     private readonly StringBuilder body = new();
     public override string ToString() => body.ToString();
@@ -27,6 +27,8 @@ internal sealed class Emitter
 
     internal void Emit(IEnumerable<Node> nodes)
     {
+        foreach (var item in nodes.Where(n => n.EmitContext && n.CodecArguments != null)
+            .SelectMany(n => n.CodecArguments!).Distinct()) EmitAdapter(item);
         foreach (var n in nodes)
         {
             foreach (var m in n.Members.Where(m => m.Private)) Accessor(m);
@@ -34,6 +36,22 @@ internal sealed class Emitter
             if (n.EmitContext) EmitOperations(n, false);
             if (n.EmitTree) EmitOperations(n, true);
         }
+    }
+
+    // Static binding of generic family and PackBody dependencies. Never
+    // use a root's independent tree path inside a caller-owned reference context.
+    private void EmitAdapter(Node n)
+    {
+        Line($"private sealed class NestedCodec{n.Id} : WireCodec<{n.Type}> {{");
+        Line($"internal static readonly NestedCodec{n.Id} Instance = new();");
+        Line($"public override string Schema => {Literal(Describe(n))};");
+        Line($"public override int FixedSize => {n.Size};");
+        Line($"public override int MinimumSize => {n.MinimumSize};");
+        Line($"public override PayloadLifetime Lifetime => PayloadLifetime.{n.Lifetime};");
+        Line($"public override int Measure(ref MeasureContext c, {n.Type} v) => {n.Measure("v")};");
+        Line($"public override void Write(ref WireWriter w, {n.Type} v) => {n.Write("v")}");
+        Line($"public override {n.Type} Read(scoped ref WireReader r) => {n.Read()};");
+        Line("}");
     }
 
     private const string Inline = "[MethodImpl(MethodImplOptions.AggressiveInlining)]";
@@ -68,8 +86,12 @@ internal sealed class Emitter
         BlockMembers(n.Members, 0, n.Members.Count, false);
         Line("}");
         Line($"{Inline} internal static {n.Type} ReadBlock{n.Id}(scoped ReadOnlySpan<byte> block) {{");
-        Line($"{n.Type} v = default;");
-        BlockMembers(n.Members, 0, n.Members.Count, true);
+        if (n.Constructor != null) Construct(n, true, false);
+        else
+        {
+            Line($"{n.Type} v = default;");
+            BlockMembers(n.Members, 0, n.Members.Count, true);
+        }
         Line("return v;");
         Line("}");
     }
@@ -93,10 +115,22 @@ internal sealed class Emitter
         Line("}");
     }
 
+    internal static string NewArray(Node n, string sizes)
+    {
+        ITypeSymbol element = ((IArrayTypeSymbol)n.Symbol).ElementType;
+        var suffix = new StringBuilder();
+        while (element is IArrayTypeSymbol nested)
+        {
+            suffix.Append('[').Append(',', nested.Rank - 1).Append(']');
+            element = nested.ElementType;
+        }
+        return $"new {Cs(element)}[{sizes}]{suffix}";
+    }
+
     private static string Count(Node n) => n.Shape == Shape.List ? "v.Count" : "v.Length";
     private void CheckDeclaredType(Node n, bool nonNull)
     {
-        if (n.Shape == Shape.Object && n.IsReference && !n.Symbol.IsSealed ||
+        if (n.Shape is Shape.Object or Shape.Body && n.IsReference && !n.Symbol.IsSealed ||
             n.Shape == Shape.List || n.Shape == Shape.Array)
             Line($"if ({(nonNull ? "" : "v is not null && ")}((object)v).GetType() != typeof({n.Type})) throw new InvalidDataException(\"Polymorphic value requires an explicit codec.\");");
     }
@@ -105,22 +139,27 @@ internal sealed class Emitter
     {
         switch (n.Shape)
         {
+            case Shape.Text: Line($"return MeasureContext.StringSize({AsText(n)});"); return;
+            case Shape.Compact: MeasureCompact(n); return;
+            case Shape.Container: MeasureContainer(n); return;
+            case Shape.Union: MeasureUnion(n); return;
             case Shape.Nullable: Line($"return v.HasValue ? 1 + {n.Item!.Measure("v.Value", tree)} : 1;"); return;
             case Shape.Custom:
             case Shape.Export:
-                Line($"int bytes = {n.Codec}.Measure(ref c, v);");
+                Line($"int bytes = {n.Codec}.Measure(ref c, v{n.Arguments});");
                 Line("if (bytes < 0) throw new InvalidDataException(\"Negative codec size.\");");
                 Line("return bytes;");
                 return;
         }
-        long prefix = n.Item == null
+        long prefix = n.BodySize >= 0 ? n.BodySize : n.Item == null
             ? n.Members.Where(m => m.Type.Size >= 0).Sum(m => (long)m.Type.Size)
             : Math.Max(1, n.Rank) * 4;
         if (tree && n.IsReference) Line("if (v is null) return 1;");
         CheckDeclaredType(n, tree);
         if (n.IsReference && !tree)
         {
-            Line("if (!c.Begin(v, out int size)) return size;");
+            Line(!n.DelayedRegistration ? "if (!c.Begin(v, out int size)) return size;" :
+                "if (!c.BeginConstructed(v, out int size)) return size;");
             if (prefix != 0) Line($"size += {prefix};");
         }
         else if (n.IsReference && prefix == int.MaxValue)
@@ -129,7 +168,13 @@ internal sealed class Emitter
             return;
         }
         else Line($"int size = {prefix + (n.IsReference ? 1 : 0)};");
-        if (n.Item != null)
+        if (n.Shape == Shape.Body && n.BodySize < 0)
+        {
+            Line($"int bytes = {n.Codec}.Measure(ref c, v{n.Arguments});");
+            Line("if (bytes < 0) throw new InvalidDataException(\"Negative codec size.\");");
+            Line("size += bytes;");
+        }
+        else if (n.Item != null)
         {
             Line($"c.Reserve({Count(n)});");
             if (n.Rank > 1)
@@ -146,12 +191,14 @@ internal sealed class Emitter
             foreach (var m in n.Members.Where(m => m.Type.Size < 0))
                 Line($"size += {m.Type.Measure(m.Access("v"), tree)};");
         }
-        if (n.IsReference && !tree) Line("c.End();");
+        if (n.IsReference && !tree) Line(!n.DelayedRegistration ? "c.End();" : "c.EndConstructed(v);");
         Line("return size;");
     }
 
-    private static bool Bulk(Node n) => n.Shape == Shape.Array && n.Item!.Shape == Shape.Primitive &&
-        n.Item.Symbol.SpecialType is SpecialType.System_Byte or SpecialType.System_SByte or
+    private static bool Bulk(Node n) => n.Shape == Shape.Array && BulkElement(n.Item!);
+
+    internal static bool BulkElement(Node item) => item.Shape == Shape.Primitive &&
+        item.Symbol.SpecialType is SpecialType.System_Byte or SpecialType.System_SByte or
         SpecialType.System_Int16 or SpecialType.System_UInt16 or SpecialType.System_Int32 or
         SpecialType.System_UInt32 or SpecialType.System_Int64 or SpecialType.System_UInt64 or
         SpecialType.System_Single or SpecialType.System_Double;
@@ -173,23 +220,34 @@ internal sealed class Emitter
         }
         switch (n.Shape)
         {
+            case Shape.Text: Line($"w.String({AsText(n)});"); return;
+            case Shape.Compact: WriteCompact(n); return;
+            case Shape.Container: WriteContainer(n); return;
+            case Shape.Union: WriteUnion(n); return;
             case Shape.Nullable:
                 Line("w.Take(1)[0] = v.HasValue ? (byte)1 : (byte)0;");
                 Line($"if (v.HasValue) {n.Item!.Write("v.Value", tree)}"); return;
             case Shape.Custom:
             case Shape.Export:
                 if (n.Size >= 0) Line($"int end = checked(w.Position + {n.Size});");
-                Line($"{n.Codec}.Write(ref w, v);");
+                Line($"{n.Codec}.Write(ref w, v{n.Arguments});");
                 if (n.Size >= 0) Line("w.AssertSize(end);");
                 return;
         }
         if (tree && n.IsReference)
             Line("if (v is null) { w.Take(1)[0] = 0; return; }");
         CheckDeclaredType(n, tree);
-        if (n.IsReference && !tree) Line("if (!w.Begin(v)) return;");
-        if (n.Item != null) WriteCollection(n, tree);
+        if (n.IsReference && !tree) Line(!n.DelayedRegistration ?
+            "if (!w.Begin(v)) return;" : "if (!w.BeginConstructed(v)) return;");
+        if (n.Shape == Shape.Body)
+        {
+            if (n.BodySize >= 0) Line($"int end = checked(w.Position + {n.BodySize});");
+            Line($"{n.Codec}.Write(ref w, v{n.Arguments});");
+            if (n.BodySize >= 0) Line("w.AssertSize(end);");
+        }
+        else if (n.Item != null) WriteCollection(n, tree);
         else Members(n.Members, false, tree, tree && n.IsReference);
-        if (n.IsReference && !tree) Line("w.End();");
+        if (n.IsReference && !tree) Line(!n.DelayedRegistration ? "w.End();" : "w.EndConstructed(v);");
     }
 
     private void WriteCollection(Node n, bool tree)
@@ -254,13 +312,17 @@ internal sealed class Emitter
         }
         switch (n.Shape)
         {
+            case Shape.Text: Line($"return WireScalar.Read{n.Symbol.Name}(r.String());"); return;
+            case Shape.Compact: ReadCompact(n); return;
+            case Shape.Container: ReadContainer(n); return;
+            case Shape.Union: ReadUnion(n); return;
             case Shape.Nullable:
                 Line($"return r.Take(1)[0] switch {{ 0 => null, 1 => {n.Item!.Read(tree)}, _ => throw new InvalidDataException() }};");
                 return;
             case Shape.Custom:
             case Shape.Export:
                 if (n.Size >= 0) Line($"int end = checked(r.Position + {n.Size});");
-                Line($"var decoded = {n.Codec}.Read(ref r);");
+                Line($"var decoded = {n.Codec}.Read(ref r{n.Arguments});");
                 if (n.Size >= 0) Line("r.AssertSize(end);");
                 Line("return decoded;"); return;
         }
@@ -272,6 +334,7 @@ internal sealed class Emitter
             Line($"{n.Type} v;");
         }
         else if (n.IsReference) Line($"if (!r.Begin<{n.Type}>(out var v)) return v;");
+        if (n.BodySize >= 0) Line($"int end = checked(r.Position + {n.BodySize});");
         if (n.Item != null)
         {
             var dims = Enumerable.Range(0, Math.Max(1, n.Rank)).ToArray();
@@ -293,24 +356,33 @@ internal sealed class Emitter
             if (n.Shape == Shape.List) Line($"v = new {n.Type}(count);");
             else
             {
-                // In C# the outermost array rank appears first even for jagged arrays.
-                var t = n.Type;
-                int start = t.IndexOf('[', t.LastIndexOf('>') + 1);
-                Line($"v = new {t.Substring(0, start)}[{(n.Rank == 1 ? "count" : string.Join(",", dims.Select(i => "d" + i)))}]{t.Substring(start + n.Rank + 1)};");
+                string sizes = n.Rank == 1 ? "count" : string.Join(",", dims.Select(i => "d" + i));
+                Line($"v = {NewArray(n, sizes)};");
             }
             if (!tree) Line("r.Register(v);");
             ReadElements(n, dims, tree);
         }
+        else if (n.BodyFactory)
+        {
+            Line("int slot = r.ReserveInstance();");
+            Line($"v = {n.Codec}.Read(ref r{n.Arguments});");
+            string check = n.Symbol.IsSealed ? "v is null" : $"v is null || ((object)v).GetType() != typeof({n.Type})";
+            Line($"if ({check}) throw new InvalidDataException(\"PackBody.Read must return a new instance of its declared class.\");");
+            Line("r.CompleteInstance(slot, v);");
+        }
+        else if (n.Constructor != null) Construct(n, false, tree);
         else
         {
             if (n.IsReference)
             {
-                Line($"v = new {n.Type}();");
+                Line($"v = {n.Allocate};");
                 if (!tree) Line("r.Register(v);");
             }
             else Line($"{n.Type} v = default;");
-            Members(n.Members, true, tree);
+            if (n.Shape == Shape.Body) Line($"{n.Codec}.Read(ref r, v{n.Arguments});");
+            else Members(n.Members, true, tree);
         }
+        if (n.BodySize >= 0) Line("r.AssertSize(end);");
         if (n.IsReference && !tree) Line("r.End();");
         Line("return v;");
     }
@@ -357,9 +429,11 @@ internal sealed class Emitter
     }
 
     internal static string WriteBlock(Node n, string value, string span, string prefix = "") =>
+        n.Representation != null ? WritePrimitive(n.Representation, $"{n.Codec}.ToWire({value})", span) :
         n.Shape == Shape.Primitive ? WritePrimitive(n, value, span) : $"{prefix}WriteBlock{n.Id}({span}, {value});";
 
     internal static string ReadBlock(Node n, string span, string prefix = "") =>
+        n.Representation != null ? $"{n.Codec}.FromWire({ReadPrimitive(n.Representation, span)})" :
         n.Shape == Shape.Primitive ? ReadPrimitive(n, span) : $"{prefix}ReadBlock{n.Id}({span})";
 
     private static string Primitive(Node n) =>
@@ -374,6 +448,10 @@ internal sealed class Emitter
             "Boolean" => $"{span}[0] = {value} ? (byte)1 : (byte)0;",
             "Byte" or "SByte" => $"{span}[0] = unchecked((byte){value});",
             "DateTime" or "TimeSpan" => $"BinaryPrimitives.WriteInt64LittleEndian({span}, {value}.Ticks);",
+            "Decimal" => $"WireScalar.WriteDecimal({span}, {value});",
+            "DateTimeOffset" => $"WireScalar.WriteOffset({span}, {value});",
+            "DateOnly" => $"BinaryPrimitives.WriteInt32LittleEndian({span}, {value}.DayNumber);",
+            "TimeOnly" => $"BinaryPrimitives.WriteInt64LittleEndian({span}, {value}.Ticks);",
             "Char" => $"BinaryPrimitives.WriteUInt16LittleEndian({span}, {value});",
             "Guid" => $"{value}.TryWriteBytes({span}, true, out _);",
             _ => $"BinaryPrimitives.Write{kind}LittleEndian({span}, {value});"
@@ -389,6 +467,10 @@ internal sealed class Emitter
             "Byte" => $"{span}[0]",
             "SByte" => $"unchecked((sbyte){span}[0])",
             "DateTime" or "TimeSpan" => $"new {n.Type}(BinaryPrimitives.ReadInt64LittleEndian({span}))",
+            "Decimal" => $"WireScalar.ReadDecimal({span})",
+            "DateTimeOffset" => $"WireScalar.ReadOffset({span})",
+            "DateOnly" => $"global::System.DateOnly.FromDayNumber(BinaryPrimitives.ReadInt32LittleEndian({span}))",
+            "TimeOnly" => $"new global::System.TimeOnly(BinaryPrimitives.ReadInt64LittleEndian({span}))",
             "Char" => $"(char)BinaryPrimitives.ReadUInt16LittleEndian({span})",
             "Guid" => $"new global::System.Guid({span}.Slice(0, 16), true)",
             _ => $"BinaryPrimitives.Read{kind}LittleEndian({span})"

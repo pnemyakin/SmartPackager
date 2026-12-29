@@ -8,29 +8,41 @@ var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Sp
 const string Header = "using SmartPackager;\nusing SmartPackager.Automatic;\nusing System.Collections.Generic;\n";
 const string Root = "[assembly: PackRoot(typeof(Root), \"Test\")]\n";
 
-(string Code, MetadataReference? Image) Compile(string name, string input, string? error = null, MetadataReference? other = null)
+int rejections = 0;
+string lastManifest = "";
+(string Code, MetadataReference? Image) Compile(string name, string input, string? error = null, MetadataReference? other = null, string? baseline = null)
 {
     var tree = CSharpSyntaxTree.ParseText(Header + input, path: name + ".cs");
     var compilation = CSharpCompilation.Create(name, [tree], other == null ? references : references.Append(other),
         new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, optimizationLevel: OptimizationLevel.Release));
     GeneratorDriver driver = CSharpGeneratorDriver.Create(new PackGenerator());
+    if (baseline != null) driver = driver.AddAdditionalTexts([new Baseline(baseline)]);
     driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out var diagnostics);
     var result = driver.GetRunResult();
     if (result.Results.Any(r => r.Exception != null)) throw new InvalidOperationException(string.Join("\n", diagnostics));
     if (error != null)
     {
-        if (!diagnostics.Any(d => d.Id == "SP4001" && d.Location.IsInSource && d.GetMessage().Contains(error, StringComparison.Ordinal)))
-            throw new Exception($"{name}: expected SP4001 containing '{error}', got {string.Join("\n", diagnostics)}");
-        Console.WriteLine($"PASS {name} SP4001");
+        string expected = baseline == null ? "SP4001" : "SP4002";
+        if (!diagnostics.Any(d => d.Id == expected && (baseline != null || d.Location.IsInSource) && d.GetMessage().Contains(error, StringComparison.Ordinal)))
+            throw new Exception($"{name}: expected {expected} containing '{error}', got {string.Join("\n", diagnostics)}");
+        ++rejections;
+        Console.WriteLine($"PASS {name} {expected}");
         return ("", null);
     }
+    lastManifest = result.GeneratedTrees.SingleOrDefault(t => t.FilePath.EndsWith("SmartPackager.schema.g.cs", StringComparison.Ordinal))?.ToString() ?? "";
     using var dll = new MemoryStream();
     var emit = output.Emit(dll);
     if (!emit.Success || diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error))
         throw new Exception($"{name}: {string.Join("\n", diagnostics.Concat(emit.Diagnostics))}");
-    return (string.Join("\n", result.GeneratedTrees.Select(t => t.ToString())), MetadataReference.CreateFromImage(dll.ToArray()));
+    // Assembly attributes are legal only before the namespace in their own file.
+    // Parse the emitted codec tree independently from the facade and selector.
+    var codecs = result.GeneratedTrees.SingleOrDefault(t => t.FilePath.EndsWith("SmartPackager.g.cs", StringComparison.Ordinal));
+    return (codecs?.ToString() ?? "", MetadataReference.CreateFromImage(dll.ToArray()));
 }
 
+Discovery.Verify(Compile);
+Bodies.Verify(Compile, () => lastManifest);
+Incremental.Verify(references);
 Compile("Open", """[assembly: PackRoot(typeof(List<>), "Invalid")]""", "closed");
 Compile("Private", Root + "public class Root { public int Score { get; private set; } }", "Test.Score");
 Compile("Unsupported", Root + "public class Root { public Inner[] All; } public class Inner { public object Value; }", "Test.All[].Value");
@@ -165,4 +177,75 @@ if (local.Code.Contains("WriteTree")) throw new Exception("Cycle incorrectly cla
 if (Description(local.Code) != Description(split.Code)) throw new Exception("Import boundary changed schema");
 var changed = Compile("Different", Root + subgraph.Replace("int Value", "long Value") + envelope);
 if (Description(local.Code) == Description(changed.Code)) throw new Exception("Nested change was ignored");
-Console.WriteLine("PASS 14 invalid compilations, fixed layout, independent roots, aliases, conservative limits, optional assembly selection, published codec, bounded diamond, shared recursive export");
+const string Save = """
+    using SmartPackager.Compatible;
+    [assembly: PackRoot(typeof(Root), "Test", Compatible = true)]
+
+    """;
+Compile("WrongArity", """
+    [assembly: PackCodec(typeof(C<>), typeof(W<,>), 1)]
+    [assembly: PackRoot(typeof(C<int>), "Test")]
+    public class C<T> { }
+    public static class W<T,U> { }
+    """, "same arity");
+Compile("UnsatisfiedConstraint", """
+    [assembly: PackCodec(typeof(C<>), typeof(W<>), 1)]
+    [assembly: PackRoot(typeof(C<string>), "Test")]
+    public class C<T> { }
+    public static class W<T> where T : unmanaged { }
+    """, "generic constraints");
+Compile("ConstructorMismatch", Root + """
+    public sealed class Root
+    {
+        public int Id { get; }
+        [PackConstructor] public Root(string id) { }
+    }
+    """, "match exactly one");
+Compile("DuplicateUnion", Root + """
+    [PackUnion(1, typeof(A)), PackUnion(1, typeof(B))] public interface Root { }
+    public class A : Root { public int I; }
+    public class B : Root { public int I; }
+    """, "distinct nonzero tags");
+Compile("IncorrectUnion", Root + "[PackUnion(1, typeof(string))] public interface Root { }", "concrete subtypes");
+Compile("EmptyGroup", """[assembly: PackGroup("Foo", typeof(int))]""", "at least two");
+Compile("BadRange", Root + "public struct Root { [PackRange(5, 2)] public int I; }", "ordered interval");
+Compile("BadZigZag", Root + "public struct Root { [PackZigZag] public uint I; }", "PackZigZag");
+Compile("TwoEncodings", Root + "public struct Root { [PackVarInt,PackZigZag] public int I; }", "one compact");
+Compile("BadFieldId", Save + "public class Root { [PackField(3)] public int X, Y; }", "positive and unique");
+Compile("BadAlias", Save + """public class Root { [FormerlyNamed("Y")] public int X; public int Y; }""", "names and aliases");
+Compile("BadDefault", Save + """public class Root { [DefaultWhenMissing("Y")] public int X; }""", "assignable");
+Compile("BadConverter", Save + """public class Root { [PackConvert(typeof(string), typeof(Root))] public int X; }""", "static Target");
+Compile("BadRevision", Save + """[PackContract("player", 0)] public class Root { public int X; }""", "positive version");
+Compile("UnknownOwnership", Save + """
+    [assembly: PackCodec(typeof(Root), typeof(C), 1, 4)]
+    public class Root { }
+    public static class C
+    {
+        public static Root Read(ref WireReader r) => new();
+        public static void Write(ref WireWriter w, Root v) { }
+    }
+    """, "independent values");
+
+const string baselineSource = Save + """
+    [PackContract("game", 1)]
+    public class Root { [PackField(1)] public Token Choice; public int Value; }
+    public enum Token { A=10, B=20 }
+    """;
+var originalManifest = Compile("Original", baselineSource);
+string baseline = lastManifest;
+if (!baseline.Contains("A=10|B=20") || !baseline.Contains("id=1")) throw new Exception("Incomplete manifest");
+Compile("Reordered", baselineSource.Replace("A=10, B=20", "B=20, A=10"), baseline: baseline);
+Compile("Renumbered", baselineSource.Replace("B=20", "B=10"), "B=20", baseline: baseline);
+Compile("NewField", baselineSource.Replace("int Value", "int Extra, Value"), "Extra", baseline: baseline);
+Compile("NewEncoding", baselineSource.Replace("public int Value", "[PackVarInt] public int Value"), "PackVarInt", baseline: baseline);
+Compile("FieldIdChanged", baselineSource.Replace("PackField(1)", "PackField(2)"), "id=2", baseline: baseline);
+Compile("RemovedRoot", "public class Empty { }", "Removed root/Test", baseline: baseline);
+Compile("InvalidBaseline", baselineSource, "Invalid SmartPackager baseline", baseline: "junk");
+Console.WriteLine($"PASS {rejections} invalid compilations, deterministic manifests, fixed layout, independent roots, aliases, conservative limits, optional assembly selection, published codec, bounded diamond, shared recursive export");
+
+sealed class Baseline(string content) : AdditionalText
+{
+    public override string Path => "profile.spbaseline";
+    public override Microsoft.CodeAnalysis.Text.SourceText GetText(CancellationToken token = default) =>
+        Microsoft.CodeAnalysis.Text.SourceText.From(content, System.Text.Encoding.UTF8);
+}

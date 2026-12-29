@@ -1,6 +1,6 @@
 # PlayerData under .NET 10 JIT and NativeAOT
 
-**See [the latest PlayerData results](ShortNames.md) for the updated string writer.** This report describes the preceding version of that writer.
+**See [the updated string writer](ShortNames.md) and [the release measurements](ReleaseMeasurements.md) for PlayerData.** This report describes the preceding version of that writer.
 
 This [separate probe](../SP.Measure.Player/Program.cs) tests whether the improvement depends on a single input, a delegate per call, dynamic profiling or the instruction set available during publishing. Its timings belong together. See [the main comparison](StaticGeneration.md) for the 3.1 reference, ten runs of SP.Measure, the full allocation breakdown and disassembly observations.
 

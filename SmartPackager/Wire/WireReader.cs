@@ -80,8 +80,18 @@ public ref struct WireReader(ReadOnlySpan<byte> message)
     public void ReserveCollection<T>(int count, int minimumBytes)
     {
         Reserve(count, minimumBytes);
-        long bytes = (long)Unsafe.SizeOf<T>() * count;
-        if (bytes > RemainingCollectionBytes) throw new CollectionLimitException();
+        ChargeStorage<T>(count);
+    }
+
+    public void ChargeStorage<T>(int count)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(count);
+        Charge((long)Unsafe.SizeOf<T>() * count);
+    }
+
+    internal void Charge(long bytes)
+    {
+        if (bytes < 0 || bytes > RemainingCollectionBytes) throw new CollectionLimitException();
         _collectionBytes += bytes;
     }
 
@@ -106,7 +116,7 @@ public ref struct WireReader(ReadOnlySpan<byte> message)
             >= 4 when _rest is not null && index - 4 < _rest.Count => _rest[index - 4],
             _ => null
         };
-        if (previous == null || previous.GetType() != typeof(T))
+        if (previous == null || ReferenceEquals(previous, Unfinished) || previous.GetType() != typeof(T))
             throw new InvalidDataException("Invalid back reference.");
         value = (T)previous;
         return false;
@@ -125,5 +135,24 @@ public ref struct WireReader(ReadOnlySpan<byte> message)
             _rest.Add(value);
         }
     }
+    private static readonly object Unfinished = new();
+
+    public int ReserveInstance()
+    {
+        Register(Unfinished);
+        return _rest?.Count + 3 ?? (_third != null ? 3 : _second != null ? 2 : 1);
+    }
+
+    public void CompleteInstance(int slot, object value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        if (slot == 1 && ReferenceEquals(_first, Unfinished)) _first = value;
+        else if (slot == 2 && ReferenceEquals(_second, Unfinished)) _second = value;
+        else if (slot == 3 && ReferenceEquals(_third, Unfinished)) _third = value;
+        else if (slot >= 4 && _rest != null && slot - 4 < _rest.Count && ReferenceEquals(_rest[slot - 4], Unfinished))
+            _rest[slot - 4] = value;
+        else throw new InvalidDataException("Invalid construction slot.");
+    }
+
     public void End() => _depth--;
 }

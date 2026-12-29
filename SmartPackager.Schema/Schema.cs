@@ -9,10 +9,10 @@ namespace SmartPackager.Schema;
 
 // Linked into both analyzers. There is no dependency on another generator's output
 // in the current compilation, or on load order inside the compiler host.
-internal enum Shape { Primitive, String, Bytes, Array, List, Nullable, Object, Custom, Export }
+internal enum Shape { Primitive, Compact, String, Text, Bytes, Array, List, Container, Union, Nullable, Object, Adapter, Body, Custom, Export }
 internal enum Lifetime { Unknown, Independent, Borrowed, Transferred }
 
-internal sealed class Node(ITypeSymbol symbol, int id)
+internal sealed partial class Node(ITypeSymbol symbol, int id)
 {
     internal ITypeSymbol Symbol = symbol;
     internal string Type => SchemaModel.Cs(Symbol);
@@ -22,10 +22,16 @@ internal sealed class Node(ITypeSymbol symbol, int id)
     internal string Format = "";
     internal Lifetime Lifetime = Lifetime.Independent;
     internal string? Codec;
+    internal Node[]? CodecArguments;
+    internal Node? Representation;
+    internal string Arguments => CodecArguments == null ? "" : string.Concat(CodecArguments.Select(n => ", NestedCodec" + n.Id + ".Instance"));
     internal Node? Item;
     internal int Rank;
     internal List<Member> Members = new();
-    internal IEnumerable<Node> Children => Item != null ? new[] { Item } : Members.Select(m => m.Type);
+    internal Node? Key;
+    internal string? Container;
+    internal IEnumerable<Node> Children => Representation != null ? new[] { Representation } : CodecArguments != null ? CodecArguments : Shape == Shape.Union ? Alternatives.Values : Item == null ? Members.Select(m => m.Type) :
+        Key == null ? new[] { Item } : new[] { Key, Item };
     internal bool IsReference => Symbol.IsReferenceType;
     private int? minimum;
     internal int MinimumSize
@@ -37,8 +43,11 @@ internal sealed class Node(ITypeSymbol symbol, int id)
             minimum = 0;
             long bytes = Shape switch
             {
-                Shape.String or Shape.Bytes => 4,
-                Shape.Nullable or Shape.List or Shape.Array => 1,
+                Shape.String or Shape.Text or Shape.Bytes or Shape.Adapter => 4,
+                Shape.Container => IsReference ? 1 : 4,
+                Shape.Union => 2,
+                Shape.Compact => 1,
+                Shape.Nullable or Shape.List or Shape.Array or Shape.Body => 1,
                 Shape.Object when IsReference => 1,
                 Shape.Object => Members.Sum(m => (long)m.Type.MinimumSize),
                 _ => 0 // An explicit variable-length representation can encode an empty value.
@@ -47,11 +56,10 @@ internal sealed class Node(ITypeSymbol symbol, int id)
             return minimum.Value;
         }
     }
-    // Only the built-in scalar representations and their value-type aggregates
-    // can be addressed directly as a sequence of fixed-width fields. A custom
-    // codec is opaque even if its declared length happens to match a scalar.
+    // A PackAs conversion exposes its scalar layout. A full PackCodec is
+    // opaque even if its declared length happens to match a scalar.
     private bool? block;
-    internal bool IsBlock => block ??= Shape == Shape.Primitive ||
+    internal bool IsBlock => block ??= Shape == Shape.Primitive || Representation?.Shape == Shape.Primitive ||
         Shape == Shape.Object && !IsReference && Size >= 0 && Children.All(n => n.IsBlock);
 
     private bool? identity;
@@ -61,13 +69,13 @@ internal sealed class Node(ITypeSymbol symbol, int id)
         {
             if (identity is { } known) return known;
             identity = true; // break a recursive edge conservatively
-            identity = Shape is Shape.Array or Shape.List or Shape.Export or Shape.Custom ||
-                Shape == Shape.Object && IsReference || Children.Any(n => n.NeedsIdentity);
+            identity = Shape is Shape.Array or Shape.List or Shape.Export or Shape.Body or Shape.Custom or Shape.Container or Shape.Union ||
+                (Shape == Shape.Object || Shape == Shape.Compact) && IsReference || Children.Any(n => n.NeedsIdentity);
             return identity.Value;
         }
     }
 
-    internal bool NeedsMeasureContext => Size < 0 && Shape is not (Shape.String or Shape.Bytes);
+    internal bool NeedsMeasureContext => Size < 0 && Shape is not (Shape.String or Shape.Bytes or Shape.Adapter);
     internal bool EmitTree { get; private set; }
     internal bool EmitContext { get; private set; }
 
@@ -76,7 +84,7 @@ internal sealed class Node(ITypeSymbol symbol, int id)
     // into the enclosing block, except after a nullable presence byte.
     internal void RequireOperations(bool tree)
     {
-        if (Shape is Shape.String or Shape.Bytes) return;
+        if (Shape is Shape.String or Shape.Bytes or Shape.Adapter) return;
         if (tree && NeedsIdentity)
         {
             if (EmitTree) return;
@@ -88,12 +96,13 @@ internal sealed class Node(ITypeSymbol symbol, int id)
             EmitContext = true;
         }
         foreach (var child in Children)
-            if (Shape == Shape.Nullable || !child.IsBlock) child.RequireOperations(tree);
+            if (Shape is Shape.Nullable or Shape.Container or Shape.Union or Shape.Body or Shape.Custom || !child.IsBlock) child.RequireOperations(tree);
     }
 
     private string MethodId(bool tree) => tree && EmitTree ? "Tree" + Id : Id;
     internal string Measure(string value, bool tree = false, string prefix = "") => Shape switch
     {
+        Shape.Adapter => Representation!.Measure($"{Codec}.ToWire({value})"),
         Shape.String => $"MeasureContext.StringSize({value})",
         Shape.Bytes => $"checked(4 + {value}.Span.Length)",
         _ when Size >= 0 => Size.ToString(InvariantCulture),
@@ -102,6 +111,8 @@ internal sealed class Node(ITypeSymbol symbol, int id)
 
     internal string Write(string value, bool tree = false, string prefix = "") => Shape switch
     {
+        Shape.Adapter when IsBlock => Emitter.WriteBlock(this, value, $"w.Take({Size})"),
+        Shape.Adapter => $"w.String({Codec}.ToWire({value}));",
         Shape.String => $"w.String({value});",
         Shape.Bytes => $"w.Bytes({value}.Span);",
         _ => $"{prefix}Write{MethodId(tree)}(ref w, {value});"
@@ -109,6 +120,8 @@ internal sealed class Node(ITypeSymbol symbol, int id)
 
     internal string Read(bool tree = false, string prefix = "") => Shape switch
     {
+        Shape.Adapter when IsBlock => Emitter.ReadBlock(this, $"r.Take({Size})"),
+        Shape.Adapter => $"{Codec}.FromWire(r.String())",
         Shape.String => "r.String()",
         Shape.Bytes => $"new {Type}(r.Bytes())",
         _ => $"{prefix}Read{MethodId(tree)}(ref r)"
@@ -132,16 +145,22 @@ internal sealed class Member(ISymbol symbol, Node type, bool hidden, int id)
     }
 }
 
-internal sealed class SchemaModel(Compilation compilation, Action<Diagnostic> report, ITypeSymbol? additionalView = null)
+internal sealed partial class SchemaModel(Compilation compilation, Action<Diagnostic> report, ITypeSymbol? additionalView = null)
 {
-    private static readonly DiagnosticDescriptor Invalid = new("SP4001", "Unsupported wire schema",
+    internal static readonly DiagnosticDescriptor Invalid = new("SP4001", "Unsupported wire schema",
         "{0}: {1}", "SmartPackager", DiagnosticSeverity.Error, true);
     private readonly Dictionary<ITypeSymbol, Node> graph = new(SymbolEqualityComparer.Default);
     private readonly List<AttributeData> codecs = compilation.Assembly.GetAttributes()
         .Where(a => a.AttributeClass?.ToDisplayString() == "SmartPackager.PackCodecAttribute").ToList();
+    // Only closed representations explicitly registered in this compilation
+    // can supply a missing result type. Never scan referenced assemblies.
+    internal IEnumerable<ITypeSymbol> DeclaredCodecs => mappings.Keys.Concat(bodies.Keys).Concat(codecs
+        .Where(a => a.ConstructorArguments.Length == 5)
+        .Select(a => a.ConstructorArguments[0].Value).OfType<ITypeSymbol>()
+        .Where(t => t is not INamedTypeSymbol { IsUnboundGenericType: true }));
     private int memberId;
     internal bool Failed { get; private set; }
-    internal IEnumerable<Node> Nodes => graph.Values.OrderBy(n => int.Parse(n.Id, InvariantCulture));
+    internal IEnumerable<Node> Nodes => graph.Values.Concat(variants.Values).OrderBy(n => int.Parse(n.Id, InvariantCulture));
 
     internal static string Cs(ITypeSymbol symbol) => symbol.WithNullableAnnotation(NullableAnnotation.None)
         .ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
@@ -167,7 +186,7 @@ internal sealed class SchemaModel(Compilation compilation, Action<Diagnostic> re
     // A recursive symbol repeats and is cached. An expanding generic such as
     // Tree<T>.Child of type Tree<List<T>> never repeats. Bound it before formatting
     // the symbol or walking its accessibility recursively in the compiler.
-    private static bool Bounded(ITypeSymbol t, ref int remaining)
+    internal static bool Bounded(ITypeSymbol t, ref int remaining)
     {
         if (--remaining < 0) return false;
         if (t is IArrayTypeSymbol array) return Bounded(array.ElementType, ref remaining);
@@ -180,43 +199,122 @@ internal sealed class SchemaModel(Compilation compilation, Action<Diagnostic> re
         return true;
     }
 
-    private bool Operation(INamedTypeSymbol codec, string name, string context, ITypeSymbol? input, ITypeSymbol result)
+    // IsSymbolAccessibleWithin accepts file-local declarations in this
+    // assembly. Their C# names are not visible from a generated syntax tree.
+    private static bool FileLocal(ITypeSymbol type) => type switch
+    {
+        IArrayTypeSymbol array => FileLocal(array.ElementType),
+        INamedTypeSymbol n => n.IsFileLocal || n.ContainingType != null && FileLocal(n.ContainingType) ||
+            n.TypeArguments.Any(FileLocal),
+        _ => false
+    };
+
+    private bool Operation(INamedTypeSymbol codec, string name, string context, ITypeSymbol? input, ITypeSymbol result,
+        ITypeSymbol[] arguments, IMethodSymbol? candidate = null)
     {
         var ctx = compilation.GetTypeByMetadataName("SmartPackager." + context);
-        return codec.GetMembers(name).OfType<IMethodSymbol>().Any(m =>
-            m.MethodKind == MethodKind.Ordinary && m.IsStatic && !m.IsGenericMethod && !m.IsAbstract &&
+        int start = input == null ? 1 : 2;
+        var adapter = compilation.GetTypeByMetadataName("SmartPackager.WireCodec`1");
+        bool Match(IParameterSymbol parameter, ITypeSymbol argument) =>
+            parameter.RefKind == RefKind.None && parameter.Type is INamedTypeSymbol t &&
+            Same(t.OriginalDefinition, adapter) && Same(t.TypeArguments[0], argument);
+        bool MatchesOperation(IMethodSymbol m) =>
+            m.MethodKind == MethodKind.Ordinary && m.IsStatic && !m.IsGenericMethod && !m.IsAbstract && !m.IsVararg &&
             !m.ReturnsByRef && !m.ReturnsByRefReadonly && Same(m.ReturnType, result) &&
             compilation.IsSymbolAccessibleWithin(m, compilation.Assembly) &&
-            m.Parameters.Length == (input == null ? 1 : 2) &&
+            m.Parameters.Length == start + arguments.Length &&
+            arguments.Select((arg, i) => Match(m.Parameters[start + i], arg)).All(valid => valid) &&
             m.Parameters[0].RefKind == RefKind.Ref && Same(m.Parameters[0].Type, ctx) &&
-            (input == null || m.Parameters[1].RefKind == RefKind.None && Same(m.Parameters[1].Type, input)));
+            (input == null || m.Parameters[1].RefKind == RefKind.None && Same(m.Parameters[1].Type, input));
+        return candidate != null ? MatchesOperation(candidate) :
+            codec.GetMembers(name).OfType<IMethodSymbol>().Any(MatchesOperation);
+    }
+
+    private static int ScalarSize(ITypeSymbol type)
+    {
+        var wire = (type as INamedTypeSymbol)?.EnumUnderlyingType ?? type;
+        return wire.SpecialType switch
+        {
+            SpecialType.System_Boolean or SpecialType.System_Byte or SpecialType.System_SByte => 1,
+            SpecialType.System_Char or SpecialType.System_Int16 or SpecialType.System_UInt16 => 2,
+            SpecialType.System_Int32 or SpecialType.System_UInt32 or SpecialType.System_Single => 4,
+            SpecialType.System_Int64 or SpecialType.System_UInt64 or SpecialType.System_Double
+                or SpecialType.System_DateTime => 8,
+            SpecialType.System_Decimal => 16,
+            _ => Cs(type) switch
+            {
+                "global::System.TimeSpan" or "global::System.TimeOnly" => 8,
+                "global::System.Guid" or "global::System.Int128" or "global::System.UInt128" => 16,
+                "global::System.DateOnly" => 4,
+                "global::System.Half" => 2,
+                "global::System.DateTimeOffset" => 10,
+                _ => -1
+            }
+        };
     }
 
     internal Node Add(ITypeSymbol type, Location? location, string path, int depth = 0)
     {
         int complexity = 512;
-        if (depth > 96 || path.Length > 4096 || graph.Count > 8192 || !Bounded(type, ref complexity))
+        if (depth > 96 || path.Length > 4096 || graph.Count + variants.Count > 8192 || !Bounded(type, ref complexity))
         {
             Error(location, path, "Expanding generic graph or schema too large");
             return new Node(type, -1);
         }
         if (graph.TryGetValue(type, out var existing)) return existing;
-        var n = new Node(type, graph.Count);
+        var n = new Node(type, graph.Count + variants.Count);
         graph.Add(type, n); // before following a recursive edge
         Node Reject(string reason) { Error(location, path, reason); return n; }
         if (type is INamedTypeSymbol { IsUnboundGenericType: true } || type.Kind == SymbolKind.TypeParameter ||
             type.TypeKind is TypeKind.Pointer or TypeKind.FunctionPointer or TypeKind.Dynamic or TypeKind.Error ||
-            type.IsAnonymousType || type.SpecialType == SpecialType.System_Void ||
+            type.IsAnonymousType || FileLocal(type) || type.SpecialType == SpecialType.System_Void ||
             !compilation.IsSymbolAccessibleWithin(type, compilation.Assembly))
             return Reject($"Cannot generate a closed accessible codec for {n.Type}");
 
         var custom = codecs.Where(a => a.ConstructorArguments.Length == 5 && Same(a.ConstructorArguments[0].Value as ITypeSymbol, type)).ToArray();
+        // A concrete mapping, like a concrete PackCodec, precedes an open family.
+        if (mappings.TryGetValue(type, out var map))
+        {
+            if (custom.Length != 0) return Reject("Conflicting PackCodec and PackAs declarations");
+            n.Shape = Shape.Adapter;
+            var target = Add(map.Wire, location, path + ".ToWire", depth + 1);
+            if (target.Shape is not (Shape.Primitive or Shape.String))
+                return Reject("PackAs requires the default representation of its wire type");
+            n.Representation = target;
+            n.Codec = Cs(map.Adapter);
+            n.Size = target.Size;
+            n.Format = FormattableString.Invariant($"as:{n.Type}:{n.Codec}:{map.Version}:{target.Format}");
+            return n;
+        }
+        if (bodies.TryGetValue(type, out var body))
+        {
+            BindBody(n, body, location, path, depth);
+            return n;
+        }
+        bool template = false;
+        if (custom.Length == 0 && type is INamedTypeSymbol { IsGenericType: true } closed)
+        {
+            custom = codecs.Where(a => a.ConstructorArguments.Length == 5 &&
+                a.ConstructorArguments[0].Value is INamedTypeSymbol { IsUnboundGenericType: true } open &&
+                Same(open.OriginalDefinition, closed.OriginalDefinition)).ToArray();
+            template = true;
+        }
         if (custom.Length > 1) return Reject($"Conflicting codecs for {n.Type}");
         if (custom.Length == 1)
         {
             var a = custom[0].ConstructorArguments;
-            if (!(a[1].Value is INamedTypeSymbol codec) || codec.IsUnboundGenericType ||
-                !compilation.IsSymbolAccessibleWithin(codec, compilation.Assembly))
+            if (!(a[1].Value is INamedTypeSymbol codec))
+                return Reject("Specify a codec type");
+            if (template)
+            {
+                var arguments = ((INamedTypeSymbol)type).TypeArguments;
+                if (!codec.IsUnboundGenericType || codec.Arity != arguments.Length ||
+                    codec.ContainingType?.IsGenericType == true)
+                    return Reject("An open PackCodec requires an open codec of the same arity");
+                codec = codec.OriginalDefinition.Construct(arguments.ToArray());
+                if (!ConstraintsSatisfied(codec)) return Reject("Closed codec arguments do not satisfy generic constraints");
+            }
+            if (codec.IsUnboundGenericType || FileLocal(codec) || !compilation.IsSymbolAccessibleWithin(codec, compilation.Assembly))
                 return Reject("The custom codec must be closed and accessible");
             n.Shape = Shape.Custom;
             n.Codec = Cs(codec);
@@ -226,11 +324,19 @@ internal sealed class SchemaModel(Compilation compilation, Action<Diagnostic> re
                 return Reject("Invalid custom version, lifetime or size");
             if (n.Lifetime == Lifetime.Borrowed && !type.IsRefLikeType)
                 return Reject("Borrowed codecs require a stack-only type");
-            if (!Operation(codec, "Write", "WireWriter", type, compilation.GetSpecialType(SpecialType.System_Void)) ||
-                !Operation(codec, "Read", "WireReader", null, type) ||
-                n.Size < 0 && !Operation(codec, "Measure", "MeasureContext", type, compilation.GetSpecialType(SpecialType.System_Int32)))
-                return Reject("A custom codec needs accessible static Write(ref WireWriter, T), Read(ref WireReader) and, for variable sizes, Measure(ref MeasureContext, T)");
+            bool Valid(ITypeSymbol[] arguments) =>
+                Operation(codec, "Write", "WireWriter", type, compilation.GetSpecialType(SpecialType.System_Void), arguments) &&
+                Operation(codec, "Read", "WireReader", null, type, arguments) &&
+                (n.Size >= 0 || Operation(codec, "Measure", "MeasureContext", type, compilation.GetSpecialType(SpecialType.System_Int32), arguments));
             n.Format = FormattableString.Invariant($"custom:{n.Type}:{n.Codec}:{a[2].Value}:{n.Size}");
+            if (!Valid(Array.Empty<ITypeSymbol>()))
+            {
+                if (type is not INamedTypeSymbol { Arity: > 0 } family || !Valid(family.TypeArguments.ToArray()))
+                    return Reject("A custom codec needs accessible static Write(ref WireWriter, T), Read(ref WireReader) and, for variable sizes, Measure(ref MeasureContext, T). Generic families may append WireCodec<TArg> for each type argument to all three operations");
+                n.CodecArguments = family.TypeArguments.Select((arg, i) =>
+                    Add(arg, location, path + ".type" + i.ToString(InvariantCulture), depth + 1)).ToArray();
+                n.Format += ":items(" + string.Join(",", n.CodecArguments.Select(x => x.Type)) + ")";
+            }
             return n;
         }
 
@@ -260,20 +366,25 @@ internal sealed class SchemaModel(Compilation compilation, Action<Diagnostic> re
             }
         }
 
-        var wire = (type as INamedTypeSymbol)?.EnumUnderlyingType ?? type;
-        n.Size = wire.SpecialType switch
-        {
-            SpecialType.System_Boolean or SpecialType.System_Byte or SpecialType.System_SByte => 1,
-            SpecialType.System_Char or SpecialType.System_Int16 or SpecialType.System_UInt16 => 2,
-            SpecialType.System_Int32 or SpecialType.System_UInt32 or SpecialType.System_Single => 4,
-            SpecialType.System_Int64 or SpecialType.System_UInt64 or SpecialType.System_Double
-                or SpecialType.System_DateTime => 8,
-            _ => n.Type switch { "global::System.TimeSpan" => 8, "global::System.Guid" => 16, _ => -1 }
-        };
+        n.Size = ScalarSize(type);
         if (n.Size >= 0)
         {
+            var wire = (type as INamedTypeSymbol)?.EnumUnderlyingType ?? type;
             n.Shape = Shape.Primitive;
             n.Format = n.Type + ":" + Cs(wire) + ":" + n.Size.ToString(InvariantCulture);
+            if (type is INamedTypeSymbol { TypeKind: TypeKind.Enum } enumeration)
+            {
+                var values = enumeration.GetMembers().OfType<IFieldSymbol>()
+                    .Where(f => f.HasConstantValue).OrderBy(f => f.Name, StringComparer.Ordinal);
+                n.Format += "{" + string.Join("|", values.Select(f => f.Name + "=" +
+                    Convert.ToString(f.ConstantValue, InvariantCulture))) + "}";
+            }
+            return n;
+        }
+        if (n.Type is "global::System.Version" or "global::System.Uri")
+        {
+            n.Shape = Shape.Text;
+            n.Format = n.Type + ":utf8:v1";
             return n;
         }
         if (type.SpecialType == SpecialType.System_String)
@@ -306,12 +417,45 @@ internal sealed class SchemaModel(Compilation compilation, Action<Diagnostic> re
             n.Item = Add(named.TypeArguments[0], location, path + "[]", depth + 1);
             return n;
         }
+        if (named.IsGenericType &&
+            named.ContainingNamespace.ToDisplayString() == "System.Collections.Generic" &&
+            named.MetadataName is "Dictionary`2" or "SortedDictionary`2" or "HashSet`1" or "SortedSet`1" or "Queue`1" or "Stack`1" ||
+            named.ContainingNamespace.ToDisplayString() == "System" &&
+            named.MetadataName is "Memory`1" or "ReadOnlyMemory`1")
+        {
+            n.Shape = Shape.Container;
+            n.Container = named.Name;
+            n.Format = "collection:v1:" + n.Container;
+            if (named.Arity == 2) n.Key = Add(named.TypeArguments[0], location, path + ".Key", depth + 1);
+            n.Item = Add(named.TypeArguments[named.Arity - 1], location, path + "[]", depth + 1);
+            return n;
+        }
+        if (Union(n, named, location, path, depth)) return n;
+        if (named.IsTupleType && named.TupleElements.Length > 1)
+        {
+            n.Tuple = true;
+            n.Shape = Shape.Object;
+            n.Format = "tuple";
+            foreach (var field in named.TupleElements)
+                n.Members.Add(new Member(field, Add(field.Type, location, path + "." + field.Name, depth + 1), false, memberId++));
+            n.Constructor = Enumerable.Range(0, n.Members.Count).ToArray();
+            if (n.Members.All(m => m.Type.Size >= 0))
+            {
+                long size = n.Members.Sum(m => (long)m.Type.Size);
+                if (size > int.MaxValue) return Reject("Fixed size exceeds Int32.MaxValue");
+                n.Size = (int)size;
+            }
+            return n;
+        }
+        var components = KnownComponents(named);
         if (named.TypeKind is not (TypeKind.Class or TypeKind.Struct) || named.IsAbstract ||
-            named.SpecialType != SpecialType.None || named.ContainingNamespace.ToDisplayString().StartsWith("System.", StringComparison.Ordinal))
+            named.SpecialType != SpecialType.None || named.ContainingNamespace.ToDisplayString().StartsWith("System.", StringComparison.Ordinal) &&
+            named.OriginalDefinition.ToDisplayString() != "System.Collections.Generic.KeyValuePair<TKey, TValue>" && components == null)
             return Reject($"Unsupported {n.Type}. Supply a PackCodec");
-        if (named.IsReferenceType && !named.InstanceConstructors.Any(c => c.Parameters.Length == 0 &&
-            compilation.IsSymbolAccessibleWithin(c, compilation.Assembly)))
-            return Reject($"{n.Type} needs an accessible parameterless constructor or a PackCodec");
+        n.BypassConstructor = Has(named, "SmartPackager.PackWithoutConstructorAttribute");
+        if (n.BypassConstructor && !CanBypassConstructor(named, location, path)) return n;
+        var ctor = n.BypassConstructor ? null : SelectConstructor(named, location, path);
+        bool Bound(ISymbol m) => ctor != null && ctor.Parameters.Any(p => Matches(m, p));
 
         n.Shape = Shape.Object;
         n.Format = (named.IsReferenceType ? "class:" : "struct:") + n.Type;
@@ -327,18 +471,19 @@ internal sealed class SchemaModel(Compilation compilation, Action<Diagnostic> re
             foreach (var m in t.GetMembers().OrderBy(m => m.Name, StringComparer.Ordinal))
             {
                 if ((m is IFieldSymbol { IsRequired: true } || m is IPropertySymbol { IsRequired: true }) &&
-                    !named.InstanceConstructors.Any(c => c.Parameters.Length == 0 &&
-                        Has(c, "System.Diagnostics.CodeAnalysis.SetsRequiredMembersAttribute")))
+                    !(ctor != null ? Has(ctor, "System.Diagnostics.CodeAnalysis.SetsRequiredMembersAttribute") :
+                      named.InstanceConstructors.Any(c => c.Parameters.Length == 0 &&
+                        Has(c, "System.Diagnostics.CodeAnalysis.SetsRequiredMembersAttribute"))))
                     return Reject($"Required member {m.Name} needs a constructor marked SetsRequiredMembers or a PackCodec");
                 if (m.IsStatic || m.IsImplicitlyDeclared || Has(m, "SmartPackager.Automatic.NotPackAttribute") ||
-                    Has(m, "System.NonSerializedAttribute")) continue;
+                    Has(m, "System.NonSerializedAttribute") || components?.IsAlias(m) == true) continue;
                 var loc = m.Locations.FirstOrDefault(l => l.IsInSource) ?? location;
                 var memberPath = path + "." + m.Name;
                 bool hidden = false;
                 ITypeSymbol fieldType;
                 if (m is IFieldSymbol f && (all || f.DeclaredAccessibility == Accessibility.Public))
                 {
-                    if (f.IsReadOnly || f.IsFixedSizeBuffer || f.RefKind != RefKind.None)
+                    if (f.IsReadOnly && (!Bound(f) || f.DeclaredAccessibility != Accessibility.Public) || f.IsFixedSizeBuffer || f.RefKind != RefKind.None)
                     { Error(loc, memberPath, "Selected field must be writable and not a ref or fixed buffer"); continue; }
                     fieldType = f.Type;
                     hidden = !compilation.IsSymbolAccessibleWithin(f, compilation.Assembly);
@@ -346,20 +491,25 @@ internal sealed class SchemaModel(Compilation compilation, Action<Diagnostic> re
                         t.TypeParameters.Any(p => p.ConstraintTypes.Length > 0)))
                     { Error(loc, memberPath, "Provide a codec for this constrained or nested generic accessor"); continue; }
                 }
-                else if (m is IPropertySymbol p && p.GetMethod?.DeclaredAccessibility == Accessibility.Public &&
-                    p.SetMethod != null)
+                else if (m is IPropertySymbol { IsIndexer: false } p && p.GetMethod?.DeclaredAccessibility == Accessibility.Public &&
+                    (p.SetMethod != null || Bound(p)))
                 {
                     if (p.OverriddenProperty != null && overrides.Contains(p.OverriddenProperty))
                     { overrides.Add(p); continue; }
                     overrides.Add(p);
-                    if (p.IsIndexer || p.SetMethod.IsInitOnly || !compilation.IsSymbolAccessibleWithin(p.SetMethod, compilation.Assembly))
+                    if (!Bound(p) && (p.SetMethod == null || p.SetMethod.IsInitOnly ||
+                        !compilation.IsSymbolAccessibleWithin(p.SetMethod, compilation.Assembly)))
                     { Error(loc, memberPath, "Selected property requires an accessible setter, NotPack or PackCodec"); continue; }
                     fieldType = p.Type;
                 }
                 else continue;
-                n.Members.Add(new Member(m, Add(fieldType, loc, memberPath, depth + 1), hidden, memberId++));
+                var plain = Add(fieldType, loc, memberPath, depth + 1);
+                n.Members.Add(new Member(m, MemberFormat(m, plain, loc, memberPath), hidden, memberId++));
             }
         }
+        if (components != null && !components.Matches(n))
+            return Reject($"Unexpected members in {n.Type}. Supply a PackCodec for this version");
+        if (ctor != null) BindConstructor(n, ctor, location, path);
         if (n.Members.Count == 0) return Reject($"No selected members in {n.Type}");
         long length = n.Members.Where(m => m.Type.Size >= 0).Sum(m => (long)m.Type.Size);
         if (length > int.MaxValue) return Reject("Fixed size exceeds Int32.MaxValue");
@@ -391,7 +541,7 @@ internal sealed class SchemaModel(Compilation compilation, Action<Diagnostic> re
         bool Visit(Node n)
         {
             if (!n.NeedsIdentity) return true;
-            if (n.Shape is Shape.Custom or Shape.Export || !seen.Add(n) ||
+            if (n.Shape is Shape.Body or Shape.Custom or Shape.Export or Shape.Container or Shape.Union or Shape.Compact || !seen.Add(n) ||
                 seen.Count > TreeLimit()) return false;
             // Roslyn symbols can differ only in tuple names or dynamic vs
             // object inside generic arguments. Such references still denote
@@ -444,11 +594,11 @@ internal sealed class SchemaModel(Compilation compilation, Action<Diagnostic> re
                     records.Add(record);
                 return;
             }
-            string recordText = n.Type + "=" + n.Format;
-            if (n.Item != null) recordText += "(" + n.Item.Type + ")";
+            string recordText = n.WireType + "=" + n.Format;
+            if (n.Item != null) recordText += "(" + (n.Key == null ? "" : n.Key.Type + ",") + n.Item.Type + ")";
             if (n.Members.Count > 0)
                 recordText += "{" + string.Join("|", n.Members.Select(m => Cs(m.Symbol.ContainingType) + "." +
-                    m.Symbol.Name + "=" + m.Type.Type)) + "}";
+                    m.Symbol.Name + "=" + m.Type.WireType)) + "}";
             records.Add(recordText);
             foreach (var child in n.Children) Visit(child);
         }

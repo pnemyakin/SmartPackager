@@ -362,3 +362,23 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 /ТЗ.docx
+
+# Local IDE settings, test reports and .NET diagnostics
+/.vscode/settings.json
+*.trx
+*.nettrace
+*.dmp
+
+# Local runs of SP.Measure and SP.Measure.Player. Keep reference data in Docs.
+/measurements.csv
+/measurements-speed.csv
+/fresh-sp.csv
+/current.csv
+/comparison.csv
+/measure-current/
+/measure-before/
+/jit/
+/portable/
+/cpu/
+/player/
+/inspect/

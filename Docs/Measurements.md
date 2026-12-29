@@ -1,6 +1,6 @@
 # SmartPackager measurements on .NET 10 before root specialization
 
-**The [latest comparison](ShortNames.md) includes the short string writer. See [generated operations](StaticGeneration.md) for the previous revision.** This page preserves the earlier 4.0 development build, its 250 ms warmup, Speed controls and CPU affinity experiment. The driver now warms each operation for 500 ms and reports separate calls through the concrete generated type.
+**See the [release measurements](ReleaseMeasurements.md) for the short API, concrete codecs and mixed inputs. The [short string comparison](ShortNames.md) isolates the writer. See [generated operations](StaticGeneration.md) for the previous revision.** This page preserves the earlier 4.0 development build, its 250 ms warmup, Speed controls and CPU affinity experiment. The driver now warms each operation for 500 ms and reports separate calls through the concrete generated type.
 
 On this machine, the public API packed an `int` into an existing buffer in **1.54 [1.51–1.55] ns** with 4.0 NativeAOT Speed, **2.52 [2.39–2.68] ns** with 4.0 JIT and **3.59 [2.89–3.86] ns** with 3.1 JIT. An empty call through the same delegate loop took 1.03 ns in NativeAOT. Treat differences of this magnitude as sensitive to call shape.
 

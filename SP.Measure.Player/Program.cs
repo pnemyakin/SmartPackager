@@ -19,6 +19,35 @@ PlayerData Create(string? text, int[]? items) => new()
     Id = 1, Name = text, Health = 100, Position = new() { X = 10, Z = -5 }, Inventory = items
 };
 var player = Create(name, values);
+#if !PREVIOUS_GENERATOR
+if (args is ["--mixed"])
+{
+    Header();
+    // Fresh process, before any explicit codec access. Include first-call JIT
+    // compilation in the measured interval by crossing a non-inlined boundary.
+    _ = System.Diagnostics.Stopwatch.GetTimestamp();
+    long allocatedBefore = GC.GetAllocatedBytesForCurrentThread();
+    long started = System.Diagnostics.Stopwatch.GetTimestamp();
+    var first = RoundTrip(player);
+    long elapsed = System.Diagnostics.Stopwatch.GetTimestamp() - started;
+    long allocatedBytes = GC.GetAllocatedBytesForCurrentThread() - allocatedBefore;
+    if (first.Id != player.Id || first.Health != player.Health || first.Name != name ||
+        !first.Inventory.AsSpan().SequenceEqual(values) || !first.Position.Equals(player.Position))
+        throw new InvalidDataException("First round trip");
+    double ns = elapsed * (1_000_000_000d / System.Diagnostics.Stopwatch.Frequency);
+    Console.WriteLine($"PlayerData,first-roundtrip-api,240,{ns:F3},{allocatedBytes},1,{ns:F3},{ns:F3}");
+    Mixed(includeApi: true);
+    return;
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static PlayerData RoundTrip(PlayerData value)
+    {
+        var packed = Packager.Pack(value);
+        if (packed.Length != 240) throw new InvalidDataException("Player size");
+        return Packager.Unpack<PlayerData>(packed);
+    }
+}
+#endif
 var codec = Player;
 byte[] payload = codec.Pack(player);
 if (payload.Length != 240) throw new InvalidDataException();
@@ -138,7 +167,7 @@ static void Check(byte[] result, byte[] source, int written)
 // The per-operation delegate is absent from these loops. Every input has its
 // own destination and an independent byte-for-byte reference. A length of -1
 // in the CSV denotes a variable payload. Check all 257 outputs after timing.
-static void Mixed()
+static void Mixed(bool includeApi = false)
 {
     var codec = Player;
     var inputs = Enumerable.Range(0, 257).Select(i => new PlayerData
@@ -203,6 +232,51 @@ static void Mixed()
         var packed = Reference(restored[i]);
         Check(packed, references[i], packed.Length);
     }
+
+#if !PREVIOUS_GENERATOR
+    // Keep the convenience API at closed call sites, without introducing a
+    // delegate per operation. Check every slot against the independent writer.
+    if (includeApi)
+    {
+        foreach (var destination in destinations) Array.Fill(destination, (byte)0xab);
+        Array.Clear(returns);
+        Array.Clear(restored);
+        Batch("Mixed", "pack-buffer-api", -1, count =>
+        {
+            int i = 0;
+            for (int j = 0; j < count; ++j)
+            {
+                lengths[i] = Packager.Pack(inputs[i], destinations[i]);
+                if (++i == inputs.Length) i = 0;
+            }
+        });
+        Batch("Mixed", "pack-new-api", -1, count =>
+        {
+            int i = 0;
+            for (int j = 0; j < count; ++j)
+            {
+                returns[i] = Packager.Pack(inputs[i]);
+                if (++i == inputs.Length) i = 0;
+            }
+        });
+        Batch("Mixed", "read-api", -1, count =>
+        {
+            int i = 0;
+            for (int j = 0; j < count; ++j)
+            {
+                restored[i] = Packager.Unpack<PlayerData>(references[i]);
+                if (++i == inputs.Length) i = 0;
+            }
+        });
+        for (int i = 0; i < inputs.Length; ++i)
+        {
+            Check(destinations[i], references[i], lengths[i]);
+            Check(returns[i], references[i], returns[i].Length);
+            var packed = Reference(restored[i]);
+            Check(packed, references[i], packed.Length);
+        }
+    }
+#endif
 
     static byte[] Reference(PlayerData p)
     {

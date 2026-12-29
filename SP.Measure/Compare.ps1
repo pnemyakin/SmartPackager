@@ -13,20 +13,26 @@ param(
     [ValidateRange(1, 86400)][int]$MaxWaitSeconds = 900,
     [switch]$IncludeUntiered,
     # Optional previous 4.0 build and publish in the same --artifacts-path tree.
-    [string]$BaselineArtifactsPath
+    [string]$BaselineArtifactsPath,
+    # Separate PlayerData workload. Select only current 4.0 JIT and NativeAOT.
+    [switch]$Mixed
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$jit = Join-Path $root 'SP.Measure/bin/Release/net10.0/SP.Measure.dll'
+if ($Mixed -and ($BaselineArtifactsPath -or $ControlBinary -or $IncludeUntiered -or $Cpu -ge 0)) {
+    throw 'The mixed workload supports the current 4.0 JIT and NativeAOT without CPU affinity.'
+}
+$projectName = if ($Mixed) { 'SP.Measure.Player' } else { 'SP.Measure' }
+$jit = Join-Path $root "$projectName/bin/Release/net10.0/$projectName.dll"
 $legacy = Join-Path $root 'SP.Measure31/bin/Release/net10.0/SP.Measure31.dll'
 $build = @('-c', 'Release', '--disable-build-servers')
-$publish = Join-Path $PSScriptRoot "bin/Release/net10.0/$Runtime/publish"
+$publish = Join-Path $root "$projectName/bin/Release/net10.0/$Runtime/publish"
 if ($ArtifactsPath) {
     $ArtifactsPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ArtifactsPath)
     $build += @('--artifacts-path', $ArtifactsPath)
-    $jit = Join-Path $ArtifactsPath 'bin/SP.Measure/release/SP.Measure.dll'
+    $jit = Join-Path $ArtifactsPath "bin/$projectName/release/$projectName.dll"
     $legacy = Join-Path $ArtifactsPath 'bin/SP.Measure31/release/SP.Measure31.dll'
-    $publish = Join-Path $ArtifactsPath "publish/SP.Measure/release_$Runtime"
+    $publish = Join-Path $ArtifactsPath "publish/$projectName/release_$Runtime"
 }
 if ($ControlBinary -and (!$NativeBinary -or $IncludeUntiered)) {
     throw 'The NativeAOT comparison needs -NativeBinary and -ControlBinary without -IncludeUntiered.'
@@ -34,17 +40,20 @@ if ($ControlBinary -and (!$NativeBinary -or $IncludeUntiered)) {
 if ($BaselineArtifactsPath -and $ControlBinary) {
     throw 'Choose the full baseline comparison or the two-native-binaries comparison.'
 }
-$name = if ($Runtime.StartsWith('win-')) { 'SP.Measure.exe' } else { 'SP.Measure' }
+$name = if ($Runtime.StartsWith('win-')) { "$projectName.exe" } else { $projectName }
 if (!$NativeBinary) {
-    foreach ($project in 'SP.Measure31', 'SP.Measure') {
+    $projects = if ($Mixed) { $projectName } else { 'SP.Measure31', $projectName }
+    foreach ($project in $projects) {
         dotnet build (Join-Path $root "$project/$project.csproj") @build
         if ($LASTEXITCODE) { throw "Cannot build $project" }
     }
-    dotnet publish (Join-Path $PSScriptRoot 'SP.Measure.csproj') @build -r $Runtime -p:PublishAot=true
+    dotnet publish (Join-Path $root "$projectName/$projectName.csproj") @build -r $Runtime -p:PublishAot=true
     if ($LASTEXITCODE) { throw 'NativeAOT publish failed' }
     $NativeBinary = Join-Path $publish $name
 }
-$inputs = if ($ControlBinary) { $ControlBinary, $NativeBinary } else { $legacy, $jit, $NativeBinary }
+$inputs = if ($ControlBinary) { $ControlBinary, $NativeBinary }
+          elseif ($Mixed) { $jit, $NativeBinary }
+          else { $legacy, $jit, $NativeBinary }
 if ($BaselineArtifactsPath) {
     $baselineJit = Join-Path $BaselineArtifactsPath 'bin/SP.Measure/release/SP.Measure.dll'
     $baselineNative = Join-Path $BaselineArtifactsPath "publish/SP.Measure/release_$Runtime/$name"
@@ -77,8 +86,10 @@ public static class MeasureCpu {
     }
 }
 $arguments = @()
+if ($Mixed) { $arguments += '--mixed' }
 if ($Cpu -ge 0) { $arguments += @('--cpu', $Cpu) }
 $versions = @('3.1-jit', '4.0-jit', '4.0-native')
+if ($Mixed) { $versions = @('4.0-jit', '4.0-native') }
 if ($BaselineArtifactsPath) { $versions += @('4.0-before-jit', '4.0-before-native') }
 if ($IncludeUntiered) { $versions += @('3.1-untiered', '4.0-untiered') }
 if ($ControlBinary) { $versions = @('4.0-native', '4.0-control') }
@@ -107,10 +118,12 @@ function Invoke-Comparison([string]$Name, [int]$Round) {
         if ($LASTEXITCODE) { throw "Failed $Name run $Round" }
         if ($MaxBackgroundPercent -gt 0) { $during = [MeasureCpu]::Busy($start) }
         $items = @($lines | ConvertFrom-Csv)
-        $expected = if ($Name.StartsWith('3.1')) { 25 } else { 60 }
-        # A previous build can predate the concrete-codec and block controls.
-        if (($Name.StartsWith('4.0-before-') -or $Name -eq '4.0-control') -and
-            $items.Count -eq 42 -and !($items.Operation -like '*-typed')) { $expected = 42 }
+        $expected = if ($Mixed) { 8 } elseif ($Name.StartsWith('3.1')) { 25 } else { 72 }
+        # Previous builds can predate the facade or the concrete-codec controls.
+        if ($Name.StartsWith('4.0-before-') -or $Name -eq '4.0-control') {
+            if ($items.Count -eq 42 -and !($items.Operation -like '*-typed')) { $expected = 42 }
+            if ($items.Count -eq 60 -and !($items.Operation -like '*-api')) { $expected = 60 }
+        }
         if ($items.Count -ne $expected -or ($items | Group-Object Type, Operation).Count -ne $expected) {
             throw "Incomplete $Name results"
         }

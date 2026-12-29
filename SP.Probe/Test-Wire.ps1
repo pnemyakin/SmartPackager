@@ -2,12 +2,15 @@
 param(
     [string]$Runtime = 'win-x64',
     [string]$Output = (Join-Path $PSScriptRoot 'bin/wire-check'),
-    [switch]$SkipBuild
+    [switch]$SkipBuild,
+    [string[]]$Coordinates = @()
 )
 $ErrorActionPreference = 'Stop'
 $Output = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Output)
 $project = Join-Path $PSScriptRoot 'SP.Probe.csproj'
 $fixtures = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../Docs/fixtures-v4.hex')).ProviderPath
+$features = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../Docs/fixtures-features-v4.hex')).ProviderPath
+$discovery = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../Docs/fixtures-discovery-v4.hex')).ProviderPath
 if (!$SkipBuild) {
     dotnet build $project -c Release --artifacts-path $Output
     if ($LASTEXITCODE) { throw 'SP.Probe JIT build failed' }
@@ -20,16 +23,20 @@ $native = (Resolve-Path -LiteralPath (Join-Path $Output "publish/SP.Probe/releas
 $run = [Guid]::NewGuid().ToString('N')
 $fromJit = Join-Path $Output "$run-jit.hex"
 $fromNative = Join-Path $Output "$run-native.hex"
-dotnet $jit ru-RU $fromJit
+dotnet $jit ru-RU $fromJit "$fromJit.features" "$fromJit.discovery"
 if ($LASTEXITCODE) { throw 'JIT write failed' }
-& $native tr-TR $fromJit
+& $native tr-TR $fromJit "$fromJit.features" "$fromJit.discovery"
 if ($LASTEXITCODE) { throw 'NativeAOT read failed' }
-& $native fr-FR $fromNative
+& $native fr-FR $fromNative "$fromNative.features" "$fromNative.discovery"
 if ($LASTEXITCODE) { throw 'NativeAOT write failed' }
-dotnet $jit en-US $fromNative
+dotnet $jit en-US $fromNative "$fromNative.features" "$fromNative.discovery"
 if ($LASTEXITCODE) { throw 'JIT read failed' }
-dotnet $jit ar-SA $fixtures
+dotnet $jit ar-SA $fixtures $features $discovery
 if ($LASTEXITCODE) { throw 'JIT fixture mismatch' }
-& $native ru-RU $fixtures
+& $native ru-RU $fixtures $features $discovery
 if ($LASTEXITCODE) { throw 'NativeAOT fixture mismatch' }
-"Verified JIT and NativeAOT bytes against $fixtures"
+dotnet $jit --check-inputs @Coordinates
+if ($LASTEXITCODE) { throw 'JIT input checks failed' }
+& $native --check-inputs @Coordinates
+if ($LASTEXITCODE) { throw 'NativeAOT input checks failed' }
+"Verified JIT and NativeAOT bytes against $fixtures, $features and $discovery"
