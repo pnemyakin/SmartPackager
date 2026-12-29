@@ -10,6 +10,7 @@
     <Compile Include="../SP.Benchmarks/BenchDataClasses.cs" Link="Workloads.cs" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
     <PackageReference Include="MSTest" Version="3.6.4" />
+    <ProjectReference Include="../SmartPackager.Documents/SmartPackager.Documents.csproj" />
     <ProjectReference Include="../SmartPackager/SmartPackager.csproj" />
     <ProjectReference Include="../SmartPackager.Generator/SmartPackager.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../SP.Contracts/SP.Contracts.csproj" />

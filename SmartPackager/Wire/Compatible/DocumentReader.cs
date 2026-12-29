@@ -9,7 +9,7 @@ namespace SmartPackager.Compatible;
 [EditorBrowsable(EditorBrowsableState.Never)]
 public ref struct DocumentReader
 {
-    private sealed class Entry(int type, int start)
+    internal sealed class Entry(int type, int start)
     {
         internal readonly int Type = type, Start = start;
         internal int End, Resume;
@@ -21,17 +21,18 @@ public ref struct DocumentReader
     private readonly DocType[] types;
     private readonly FieldRoute[][] routes;
     private readonly List<Entry> references;
+    internal readonly List<Entry> References => references;
+    private readonly Action<int, int>? fieldRange;
+    private readonly bool indexed;
     private WireReader budget;
     private int position, depth, elements, steps;
 
     internal DocumentReader(ReadOnlySpan<byte> bytes, DocType[] target, long maxCollectionBytes,
-        out CompatibilityReport report)
+        out CompatibilityReport report, DocumentLimits limits)
     {
+        limits.Check(bytes.Length);
         var header = new WireReader(bytes);
-        if (!header.Take(4).SequenceEqual("SPC4"u8)) throw new FormatException("Expected an SPC4 document.");
-        int length = header.Int32();
-        if ((uint)length > DocumentSchema.MaxSchema) throw new InvalidDataException("Invalid document schema length.");
-        types = DocumentSchema.Decode(header.Take(length));
+        types = DocumentSchema.ReadHeader(ref header, limits);
         data = bytes[header.Position..];
         budget = new WireReader(data, maxCollectionBytes);
         var binding = new DocumentBinding(types, target);
@@ -42,6 +43,36 @@ public ref struct DocumentReader
         Finish();
         position = 0;
         report = binding.Bind();
+    }
+
+    // The document view reuses the same structural checks, without creating a binding.
+    internal DocumentReader(ReadOnlySpan<byte> body, DocType[] schema, Action<int, int>? fieldRange = null)
+    {
+        types = schema;
+        data = body;
+        references = [];
+        routes = [];
+        this.fieldRange = fieldRange;
+        Scan(0);
+        Finish();
+    }
+
+    // Locate one collection element after validation. Reference definitions and
+    // length-delimited fields can be skipped without walking their children.
+    internal DocumentReader(ReadOnlySpan<byte> body, DocType[] schema, List<Entry> index)
+    {
+        types = schema;
+        data = body;
+        references = index;
+        routes = [];
+        indexed = true;
+    }
+
+    internal int EndOf(int source, int start)
+    {
+        position = start;
+        Scan(source);
+        return position;
     }
 
     internal readonly void Finish()
@@ -90,6 +121,14 @@ public ref struct DocumentReader
                 Exit();
                 return;
             }
+            if (indexed)
+            {
+                if (id < -references.Count || references[-id - 1].Start != position ||
+                    references[-id - 1].Type != source) throw new InvalidDataException("Invalid indexed reference.");
+                position = references[-id - 1].End;
+                Exit();
+                return;
+            }
             if (references.Count == MeasureContext.MaxReferences || id != -1 - references.Count)
                 throw new InvalidDataException("Invalid reference definition.");
             references.Add(entry = new Entry(source, position));
@@ -117,8 +156,10 @@ public ref struct DocumentReader
                 {
                     int length = Int(), start = position;
                     if ((uint)length > (uint)(data.Length - start)) throw new InvalidDataException("Invalid field length.");
-                    Scan(f.Type);
+                    if (indexed) Take(length);
+                    else Scan(f.Type);
                     FinishField(start + length);
+                    fieldRange?.Invoke(start, position);
                 }
                 break;
             default:

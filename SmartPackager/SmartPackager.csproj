@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>4.0.0</Version>
+    <Version>4.1.0</Version>
     <Authors>Paul N</Authors>
     <Description>Typed binary serialization with explicit schemas and a Roslyn generator for .NET 10 JIT and NativeAOT.</Description>
     <RepositoryUrl>https://github.com/pnemyakin/SmartPackager</RepositoryUrl>
@@ -15,6 +15,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md;../LICENSE.txt" Pack="true" PackagePath="/" />
+    <InternalsVisibleTo Include="SmartPackager.Documents" />
     <Compile Include="Wire/**/*.cs;Automatic/NotPackAttribute.cs;Automatic/SearchPrivateFieldsAttribute.cs" />
     <ProjectReference Include="../SmartPackager.Generator/SmartPackager.Generator.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" OutputItemType="BundledGenerator" />
   </ItemGroup>

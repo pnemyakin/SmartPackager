@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Version>4.1.0</Version>
+    <Authors>Paul N</Authors>
+    <Description>Inspect and edit SPC4 documents without application types.</Description>
+    <RepositoryUrl>https://github.com/pnemyakin/SmartPackager</RepositoryUrl>
+    <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
+    <PackageReadmeFile>Documents.md</PackageReadmeFile>
+    <IsAotCompatible>true</IsAotCompatible>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../Docs/Documents.md;../LICENSE.txt" Pack="true" PackagePath="/" />
+    <ProjectReference Include="../SmartPackager/SmartPackager.csproj" />
+  </ItemGroup>
+</Project>

@@ -66,8 +66,6 @@ internal sealed partial class DocumentPlan
         this.group = group;
         this.location = location;
         Collect(root);
-        if (nodes.Count > 8192 || nodes.Sum(n => (long)n.Children.Count()) > 65536)
-            Error(root.Symbol, "Document schema too large");
     }
 
     private void Error(ISymbol s, string message) =>

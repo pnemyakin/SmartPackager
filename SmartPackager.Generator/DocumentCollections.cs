@@ -18,7 +18,9 @@ internal sealed partial class DocumentPlan
             Line($"if (v.GetLowerBound({i}) != 0) throw new InvalidDataException(\"Non-zero lower bound.\");");
             Line($"MeasureContext.CheckLength(v.GetLength({i})); d.Int(v.GetLength({i}));");
         }
-        Line($"foreach (var entry in {(n.IsReference ? "v" : "v.Span")}) {{");
+        string entries = n.IsReference ? "v" : "v.Span";
+        if (Indexed(n)) entries = n.Key == null ? "d.SetItems(v)" : "d.MapItems(v)";
+        Line($"foreach (var entry in {entries}) {{");
         if (n.Key != null) Line(Save(n.Key, "entry.Key"));
         Line(Save(n.Item!, n.Key == null ? "entry" : "entry.Value"));
         Line("}");

@@ -32,8 +32,14 @@ public sealed record DocType(DocKind Kind, string Name, int Version, int Width, 
 
 internal static class DocumentSchema
 {
-    internal const int MaxSchema = 4 << 20;
-    private const int MaxTypes = 8192, MaxFields = 65536;
+    internal static DocType[] ReadHeader(ref WireReader header, DocumentLimits limits)
+    {
+        if (!header.Take(4).SequenceEqual("SPC4"u8)) throw new FormatException("Expected an SPC4 document.");
+        int length = header.Int32();
+        if (length < 0 || length > limits.MaxSchemaBytes)
+            throw new InvalidDataException("Invalid document schema length.");
+        return Decode(header.Take(length), limits);
+    }
 
     internal static byte[] Encode(DocType[] types)
     {
@@ -60,7 +66,6 @@ internal static class DocumentSchema
                 writer.Write(field.Type);
             }
         }
-        if (buffer.Length > MaxSchema) throw new InvalidDataException("Document schema too large.");
         return buffer.ToArray();
     }
 
@@ -71,14 +76,14 @@ internal static class DocumentSchema
         return value;
     }
 
-    internal static DocType[] Decode(ReadOnlySpan<byte> bytes)
+    private static DocType[] Decode(ReadOnlySpan<byte> bytes, DocumentLimits limits)
     {
         var r = new WireReader(bytes);
         int count = r.Int32();
-        if (count < 1 || count > MaxTypes || count > r.Remaining / 18)
+        if (count < 1 || count > limits.MaxTypes || count > r.Remaining / 18)
             throw new InvalidDataException("Invalid document type count.");
         var types = new DocType[count];
-        int remaining = MaxFields;
+        int remaining = limits.MaxFields;
         for (int i = 0; i < count; ++i)
         {
             byte flags = r.Take(1)[0];

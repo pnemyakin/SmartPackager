@@ -1,4 +1,4 @@
-# Using SmartPackager 4.0
+# Using SmartPackager 4.1
 
 ## Local package
 
@@ -7,7 +7,7 @@ Run these commands from the parent directory of the SmartPackager repository wit
 ```powershell
 dotnet pack SmartPackager/SmartPackager/SmartPackager.csproj -c Release -o ./feed
 dotnet new console -f net10.0 -o PackDemo
-dotnet add PackDemo/PackDemo.csproj package SmartPackager --version 4.0.0 --source ./feed
+dotnet add PackDemo/PackDemo.csproj package SmartPackager --version 4.1.0 --source ./feed
 ```
 
 Replace `PackDemo/Program.cs` with any [complete example](../README.md#1-упаковать-значение) and run `dotnet run -c Release --project PackDemo`.
