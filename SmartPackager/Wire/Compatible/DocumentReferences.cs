@@ -1,4 +1,15 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace SmartPackager.Compatible;
+
+public enum ReferenceResolutionError
+{
+    None,
+    InvalidId,
+    Missing,
+    Skipped,
+    TypeMismatch
+}
 
 /// <summary>Reference numbers belong to these exact bytes. Persist selected IDs with your own keys.</summary>
 public sealed class PackedDocument
@@ -20,6 +31,28 @@ public sealed class UnpackedDocument<T>
         (Root, this.references) = (root, references);
 
     public T Root { get; }
+    public bool TryResolve<TValue>(int id, [NotNullWhen(true)] out TValue? value) where TValue : class =>
+        TryResolve(id, out value, out _);
+
+    /// <summary>A positive number outside this revision is missing. An indexed definition
+    /// that the target schema did not materialize is skipped.</summary>
+    public bool TryResolve<TValue>(int id, [NotNullWhen(true)] out TValue? value,
+        out ReferenceResolutionError error) where TValue : class
+    {
+        value = null;
+        if (id < 1) error = ReferenceResolutionError.InvalidId;
+        else if (id > references.Count) error = ReferenceResolutionError.Missing;
+        else if (references[id - 1].Value is not { } instance) error = ReferenceResolutionError.Skipped;
+        else if (instance is not TValue typed) error = ReferenceResolutionError.TypeMismatch;
+        else
+        {
+            value = typed;
+            error = ReferenceResolutionError.None;
+            return true;
+        }
+        return false;
+    }
+
     public TValue Resolve<TValue>(int id) where TValue : class
     {
         if (id < 1 || id > references.Count) throw new ArgumentOutOfRangeException(nameof(id));

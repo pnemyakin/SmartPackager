@@ -63,6 +63,14 @@ public sealed partial class PackDocument : IDisposable
         return new(new DocumentSource(path, limits), limits);
     }
 
+    /// <summary>Map one complete SPC4 payload. All locations are relative to its start.</summary>
+    public static PackDocument Open(string path, long offset, long length, DocumentLimits? limits = null)
+    {
+        limits ??= DocumentLimits.Default;
+        return new(new DocumentSource(path, limits, offset, length), limits);
+    }
+
+    internal bool IsRegion => source.IsRegion;
     internal DocumentSource.Lease Acquire() => source.Acquire();
 
     public void Validate()
@@ -107,7 +115,7 @@ public sealed partial class PackDocument : IDisposable
         Validate();
         if (id < 1 || id > references!.Count) throw new ArgumentOutOfRangeException(nameof(id));
         var entry = references[id - 1];
-        return new(this, edit, entry.Type, Body + entry.Start - 4, Body + entry.End);
+        return new(this, edit, entry.Type, Body + entry.Start - 4, Body + entry.End, edit == null ? 0 : id);
     }
 
     public DocumentEdit BeginEdit()

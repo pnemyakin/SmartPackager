@@ -1,4 +1,4 @@
-# SmartPackager 4.1.0
+# SmartPackager 4.2.0
 
 **SmartPackager — библиотека двоичной сериализации для .NET 10.** Она превращает объекты C# в компактные последовательности байтов и восстанавливает их на другом компьютере или после перезапуска игры.
 
@@ -8,7 +8,7 @@
 
 - **Для частых обновлений** можно писать прямо в готовый буфер. В сетевом формате Fast три координаты `float` занимают 12 байт. Имена полей и описание схемы в пакет не попадают.
 - **Для сохранений** есть отдельный формат Compatible. Он позволяет переименовать поле, добавить новое со значением по умолчанию или описать преобразование старых данных. Так новая версия игры сможет прочитать старое сохранение.
-- **Для работы с файлами без классов приложения** подключите [SmartPackager.Documents](https://github.com/pnemyakin/SmartPackager/blob/v4.1.0/Docs/Documents.md). Расширение читает и редактирует те же файлы SPC4, сохраняя неизвестные поля, ссылки и циклы. Оно не требуется EMI.
+- **Для работы с файлами без классов приложения** подключите [SmartPackager.Documents](Docs/Documents.md). Расширение читает и редактирует те же файлы SPC4, сохраняя неизвестные поля, ссылки и циклы. Оно не требуется EMI.
 - **Для нестандартных данных** можно изменить представление одного поля или задать собственный формат целого класса. Остальные части модели по-прежнему упаковываются автоматически.
 
 SmartPackager находит используемые типы при сборке и заранее создаёт для них код расчёта размера, записи и чтения. Во время игры библиотеке не приходится искать поля через рефлексию. Один и тот же код приложения работает в JIT и NativeAOT.
@@ -19,11 +19,11 @@ SmartPackager находит используемые типы при сборк
 
 ## Как запустить примеры
 
-Установите SDK .NET 10 и распакуйте [SmartPackager-4.1.0-net10.0.zip](https://github.com/pnemyakin/SmartPackager/releases/download/v4.1.0/SmartPackager-4.1.0-net10.0.zip). Выполните команды из каталога, в котором появилась папка `feed`. Генератор входит в пакет `SmartPackager`.
+Установите SDK .NET 10. Из исходников соберите пакеты командой `dotnet pack SmartPackager -c Release -o ./feed` и, если нужен файловый API, `dotnet pack SmartPackager.Documents -c Release -o ./feed`. В распакованном архиве папка `feed` уже есть. Выполните команды из каталога с этой папкой. Генератор входит в пакет `SmartPackager`.
 
 ```powershell
 dotnet new console -f net10.0 -o PackDemo
-dotnet add PackDemo/PackDemo.csproj package SmartPackager --version 4.1.0 --source ./feed
+dotnet add PackDemo/PackDemo.csproj package SmartPackager --version 4.2.0 --source ./feed
 ```
 
 Для работы из исходников можно [собрать локальный пакет](https://github.com/pnemyakin/SmartPackager/blob/v4.1.0/Docs/Using4.md#local-package) или [подключить проекты напрямую](https://github.com/pnemyakin/SmartPackager/blob/v4.1.0/Docs/Using4.md#source-setup).
@@ -125,13 +125,29 @@ edit.Root["Health"].Set(150f);
 edit.Commit(path);
 ```
 
-Если типы доступны, используйте `SaveGame.Compatible.Save(path, player)` и `SaveGame.Compatible.Load(path)`. [Пример с циклом и сравнением версий](https://github.com/pnemyakin/SmartPackager/blob/v4.1.0/Examples/Documents/Program.cs) запускается из исходников через `dotnet run -c Release --project Examples/Documents`. Для файлового API установите второй пакет из того же архива.
+Если типы доступны, используйте `SaveGame.Compatible.Save(path, player)` и `SaveGame.Compatible.Load(path)`. [Пример с циклом и сравнением версий](Examples/Documents/Program.cs) запускается из исходников через `dotnet run -c Release --project Examples/Documents`. Для файлового API установите второй пакет из того же источника.
 
 ```powershell
-dotnet add PackDemo/PackDemo.csproj package SmartPackager.Documents --version 4.1.0 --source ./feed
+dotnet add PackDemo/PackDemo.csproj package SmartPackager.Documents --version 4.2.0 --source ./feed
 ```
 
-[Руководство по Documents](https://github.com/pnemyakin/SmartPackager/blob/v4.1.0/Docs/Documents.md) · [Проверка совместимости и скорости Fast](https://github.com/pnemyakin/SmartPackager/blob/v4.1.0/Docs/DocumentMeasurements.md)
+## Как изменить граф без классов приложения
+
+В 4.2.0 можно переместить компонент, удалить другой и назначить цель. В этом примере `exports` связывает внешние ключи с номерами объектов исходного файла.
+
+```csharp
+using var doc = PackDocument.Open(path);
+using var edit = doc.BeginEdit();
+var components = edit.Root["Components"];
+components.Move(2, 1);
+components.RemoveAt(3);
+edit.Root["Target"].SetReference(components[1]);
+var newIds = edit.CommitWithReferences(path, exports);
+```
+
+Если на удалённый элемент всё ещё указывает другое поле, его данные сохранятся. Если экспорт стал недоступен, запись остановится до замены файла. Без таблицы экспортов достаточно `edit.Commit(path)`. В [примере с префабом](Examples/Documents/PrefabExample.cs) создаётся новый объект и цикл, а после загрузки проверяется тождество экземпляров.
+
+[Руководство по Documents](Docs/Documents.md) · [Проверка совместимости и скорости Fast](Docs/DocumentMeasurements42.md)
 
 ## Сеть, сохранения и обновление
 

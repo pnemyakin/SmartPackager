@@ -6,11 +6,24 @@ namespace SmartPackager.Documents;
 
 /// <summary>An isolated overlay. Dispose without Commit discards the changes.
 /// A successful commit closes the edit and leaves the original snapshot unchanged.</summary>
-public sealed class DocumentEdit : IDisposable
+public sealed partial class DocumentEdit : IDisposable
 {
     private readonly PackDocument document;
     private readonly Dictionary<int, Change> changes = [];
     private bool closed, writing;
+    internal EditGraph? Graph { get; private set; }
+
+    internal EditGraph EditStructure()
+    {
+        EnsureOpen();
+        using var data = document.Acquire();
+        return Graph ??= new EditGraph(document, this);
+    }
+
+    /// <summary>Create an unattached reference of a type already in this schema.</summary>
+    public PackNode Create(string name) => EditStructure().Create(name);
+
+    public PackNode Create(int typeIndex) => EditStructure().Create(typeIndex);
 
     private readonly record struct Change(int Start, int End, byte[] Bytes, bool Variable = false)
     {
@@ -22,6 +35,11 @@ public sealed class DocumentEdit : IDisposable
         get
         {
             EnsureOpen();
+            if (Graph != null)
+            {
+                using var data = document.Acquire();
+                return new GraphPlan(this, data.Bytes).Length;
+            }
             long length = document.Length + changes.Values.Sum(c => c.Delta);
             document.Limits.Check(length);
             return (int)length;
@@ -39,12 +57,16 @@ public sealed class DocumentEdit : IDisposable
     public PackNode GetObject(int id)
     {
         EnsureOpen();
-        return document.GetObject(id, this);
+        return Lookup(id);
     }
+
+    internal PackNode Lookup(int id) => Graph != null ? Graph.Lookup(id) : document.GetObject(id, this);
+
+    internal void EnsureReadable() => ObjectDisposedException.ThrowIf(closed, this);
 
     internal void EnsureOpen()
     {
-        ObjectDisposedException.ThrowIf(closed, this);
+        EnsureReadable();
         if (writing) throw new InvalidOperationException("Commit in progress.");
     }
 
@@ -143,19 +165,22 @@ public sealed class DocumentEdit : IDisposable
         }
     }
 
-    private int Emit(Output output)
+    private int Emit(Output output, GraphPlan? graphPlan = null)
     {
         EnsureOpen();
         using var data = document.Acquire();
-        var (length, patches) = Plan(data.Bytes);
+        if (Graph != null) graphPlan ??= new GraphPlan(this, data.Bytes);
+        var (length, patches) = graphPlan == null ? Plan(data.Bytes) : (graphPlan.Length, null);
         if (output.Stream == null && output.Writer == null &&
             (output.Buffer.Length < length || data.Bytes.Overlaps(output.Buffer)))
             throw new ArgumentException("Expected a separate destination of sufficient size.");
         writing = true;
         try
         {
+            if (graphPlan != null)
+                return new GraphWriter(this, graphPlan, data.Bytes, output, false).Write();
             int position = 0;
-            foreach (var patch in patches)
+            foreach (var patch in patches!)
             {
                 output.Write(data.Bytes[position..patch.Start]);
                 if (patch.Variable) output.Prefix(patch.Bytes.Length);
@@ -168,12 +193,23 @@ public sealed class DocumentEdit : IDisposable
         finally { writing = false; }
     }
 
-    public byte[] Commit()
+    private GraphPlan? Prepare()
     {
-        var bytes = new byte[Length];
-        Commit(bytes);
+        EnsureOpen();
+        if (Graph == null) return null;
+        using var data = document.Acquire();
+        return new GraphPlan(this, data.Bytes);
+    }
+
+    private byte[] CommitBytes(GraphPlan? plan)
+    {
+        var bytes = new byte[plan?.Length ?? Length];
+        Emit(new() { Buffer = bytes }, plan);
+        Dispose();
         return bytes;
     }
+
+    public byte[] Commit() => CommitBytes(Prepare());
 
     public int Commit(Span<byte> destination)
     {
@@ -199,13 +235,22 @@ public sealed class DocumentEdit : IDisposable
     public void Commit(string path)
     {
         EnsureOpen();
+        CheckPathCommit();
         DocumentFiles.Replace(path, stream => Emit(new() { Stream = stream }));
         Dispose();
     }
 
+    private void CheckPathCommit()
+    {
+        if (document.IsRegion)
+            throw new InvalidOperationException("Commit a region to a stream or buffer and rebuild the container.");
+    }
+
     public void Dispose()
     {
+        if (writing) throw new InvalidOperationException("Commit in progress.");
         closed = true;
         changes.Clear();
+        Graph = null;
     }
 }

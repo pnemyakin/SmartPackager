@@ -38,6 +38,31 @@ internal static class Scalars
         throw new NotSupportedException($"Unsupported document scalar {typeof(T)}. Use raw access.");
     }
 
+    private static class Defaults
+    {
+        internal static readonly byte[] Zeros = new byte[16];
+        internal static readonly HashSet<(string, int)> Fixed =
+        [
+            Identity<byte>(), Identity<sbyte>(), Identity<short>(), Identity<ushort>(), Identity<int>(),
+            Identity<uint>(), Identity<long>(), Identity<ulong>(), Identity<float>(), Identity<double>(),
+            Identity<bool>(), Identity<char>(), Identity<decimal>(), Identity<Guid>(), Identity<DateTimeOffset>(),
+            Identity<DateOnly>(), Identity<DateTime>(), Identity<TimeSpan>(), Identity<TimeOnly>(), Identity<Half>(),
+            Identity<Int128>(), Identity<UInt128>()
+        ];
+    }
+
+    internal static bool IsText(DocType type) => type.Kind == DocKind.Atom && type.Width == -1 &&
+        type.Name is "utf8:i32:-1" or "global::System.Uri:utf8:v1" or "global::System.Version:utf8:v1";
+
+    internal static ReadOnlySpan<byte> Default(DocType type)
+    {
+        if (IsText(type)) return [255, 255, 255, 255];
+        if (type.Kind == DocKind.Atom && (Defaults.Fixed.Contains((type.Name, type.Width)) ||
+            Range<int>(type, out _, out _) || Range<long>(type, out _, out _)))
+            return Defaults.Zeros.AsSpan(0, type.Width);
+        throw new InvalidOperationException($"Supply the payload of {type.Name} with SetRaw before committing.");
+    }
+
     private static void Check<T>(DocType type)
     {
         if (type.Kind != DocKind.Atom || (type.Name, type.Width) != Identity<T>())

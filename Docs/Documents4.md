@@ -1,4 +1,4 @@
-# Compatible documents in SmartPackager 4.1
+# Compatible documents in SmartPackager 4.2
 
 Use the ordinary `Pack` and `Unpack` methods when both sides agree on the [Fast format](Format4.md). For an evolving save file, request an additional document codec with `Compatible = true`. The two representations have independent entry points. Enabling documents adds no header or field metadata to Fast packets.
 
@@ -60,7 +60,7 @@ Each type entry contains a one-byte [kind](../SmartPackager/Wire/Compatible/Docu
 
 Class, array, collection and reference-atom values start with a signed identity. Zero denotes null. A negative number defines the next one-based slot and is followed by the body. A positive number references a prior definition of exactly that source type. An unfinished constructor cannot be read through a cycle. Record bodies give the length and payload of each field in schema order. Nullable values use a presence byte. Unions use a UInt16 tag. Collections keep the corresponding Fast comparer, dimension and iteration rules. A fixed atom has its declared width. A variable atom prefixes its encoded byte count. Custom or published atoms use their own Fast representation in that boundary.
 
-The default document limit is 256 MiB. The default schema limits are 4 MiB, 8,192 types and 65,536 field entries. In 4.1.0, [DocumentLimits](Documents.md) lets tools adjust these budgets and inspect or edit SPC4 without application types. The reader bounds traversal, nesting, references, element counts and aggregate collection storage. You can lower the input and collection limits with `maxDocumentBytes` and `maxCollectionBytes`. These limits do not account for every CLR allocation, application callback or string. Keep the input immutable throughout a read. The format does not load a CLR type or converter by name from the file.
+The default document limit is 256 MiB. The default schema limits are 4 MiB, 8,192 types and 65,536 field entries. In 4.1.0, [DocumentLimits](Documents.md) lets tools adjust these budgets and inspect or edit SPC4 without application types. The reader bounds traversal, nesting, references, element counts and aggregate collection storage. You can lower the input and collection limits with `maxDocumentBytes` and `maxCollectionBytes`. These limits do not account for every CLR allocation, application callback or string. In 4.2 the optional [Documents API](Documents.md) also supports graph edits, ID remapping and memory-mapped payloads inside containers. Keep the input immutable throughout a read. The format does not load a CLR type or converter by name from the file.
 
 ## Moving a trusted 3.1 save
 

@@ -18,15 +18,21 @@ internal sealed class DocumentSource : IDisposable
         this.bytes = bytes;
     }
 
-    internal DocumentSource(string path, DocumentLimits limits)
+    internal bool IsRegion { get; }
+
+    internal DocumentSource(string path, DocumentLimits limits, long offset = 0, long? length = null)
     {
         using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
-        long length = file.Length;
-        limits.Check(length);
-        if (length < 8) throw new InvalidDataException("Truncated document header.");
+        IsRegion = length.HasValue;
+        long size = file.Length;
+        long viewLength = length ?? size;
+        if (offset < 0 || offset > size) throw new ArgumentOutOfRangeException(nameof(offset));
+        if (viewLength < 0 || viewLength > size - offset) throw new ArgumentOutOfRangeException(nameof(length));
+        limits.Check(viewLength);
+        if (viewLength < 8) throw new InvalidDataException("Truncated document header.");
         using var mapping = MemoryMappedFile.CreateFromFile(file, null, 0, MemoryMappedFileAccess.Read,
             HandleInheritability.None, true);
-        view = mapping.CreateViewAccessor(0, length, MemoryMappedFileAccess.Read);
+        view = mapping.CreateViewAccessor(offset, viewLength, MemoryMappedFileAccess.Read);
     }
 
     internal Lease Acquire()

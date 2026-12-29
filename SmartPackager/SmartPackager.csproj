@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>4.1.0</Version>
+    <Version>4.2.0</Version>
     <Authors>Paul N</Authors>
     <Description>Typed binary serialization with explicit schemas and a Roslyn generator for .NET 10 JIT and NativeAOT.</Description>
     <RepositoryUrl>https://github.com/pnemyakin/SmartPackager</RepositoryUrl>

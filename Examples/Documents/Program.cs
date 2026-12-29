@@ -21,6 +21,8 @@ try
 }
 finally { File.Delete(path); }
 
+PrefabExample.Run();
+
 // This function also works in a standalone tool without the Player declaration.
 static void EditSave(string path)
 {
